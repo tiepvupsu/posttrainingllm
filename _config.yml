@@ -19,7 +19,7 @@ math: katex
 
 # Page views (GoatCounter: free, no cookies). Set to the site code, e.g. "posttrainingllm" for
 # posttrainingllm.goatcounter.com; leave empty to turn counting off. Counts only on GitHub Pages.
-goatcounter: ""
+goatcounter: "mlcoban"
 
 # Comments (Disqus) at the bottom of every section page. The thread identifier is the page's
 # stable slug ("posttrainingllm/policy-gradient", "posttrainingllm/vi/policy-gradient"), so
