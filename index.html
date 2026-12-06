@@ -1,0 +1,22 @@
+---
+layout: base
+lang: en
+title: "Contents"
+---
+{%- assign t = site.ui[page.lang] -%}
+<div class="page home">
+  <main>
+    <header class="book-cover">
+      <h1>{{ site.title }}</h1>
+      {%- if site.subtitle and site.subtitle != "" %}
+      <p class="subtitle">{{ site.subtitle }}</p>
+      {%- endif %}
+      <p class="byline"><span class="draft">{{ t.draft }}</span></p>
+      {%- if site.show_pdf %}
+      <p><a class="pdf" href="{{ '/assets/pdf/book.pdf' | relative_url }}">{{ t.pdf_book }}</a></p>
+      {%- endif %}
+    </header>
+    <h2>{{ t.contents }}</h2>
+    {% include toc.html %}
+  </main>
+</div>

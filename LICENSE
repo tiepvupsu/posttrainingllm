@@ -1,0 +1,12 @@
+Copyright (c) 2026 Tiep Vu
+
+This repository is dual-licensed.
+
+Text and figures: the pages (the .md files and index.html), the figures in assets/figures/,
+and the README files are licensed under Creative Commons Attribution-NonCommercial-ShareAlike
+4.0 International (CC BY-NC-SA 4.0). See LICENSE-TEXT, or
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Code: all source code, including the code snippets shown on the pages and the site's layouts,
+includes, scripts and CSS (_layouts/, _includes/, assets/css/), is licensed under the MIT
+License. See LICENSE-CODE.

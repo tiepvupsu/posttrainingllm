@@ -1,0 +1,28 @@
+{%- assign toc = site.data.toc[page.lang] | default: site.data.toc.en -%}
+{%- assign t = site.ui[page.lang] | default: site.ui.en -%}
+{%- assign prefix = "" -%}{%- if page.lang and page.lang != "en" -%}{%- assign prefix = "/" | append: page.lang -%}{%- endif -%}
+{%- comment -%}
+  Jupyter-Book-style contents: each chapter is an uppercase caption, its sections are plain
+  links, and the current section unfolds its own subsections (filled in by section.html).
+  Chapters with no sections yet (not written for the web) are not shown.
+{%- endcomment -%}
+<nav class="toc" aria-label="{{ t.contents }}">
+  <ul class="front">
+    <li{% if page.layout == "home" %} class="active" aria-current="page"{% endif %}><a href="{{ prefix | append: '/' | relative_url }}">{{ t.contents }}</a></li>
+    <li{% if page.slug == "preface" %} class="active" aria-current="page"{% endif %}><a href="{{ prefix | append: '/preface' | relative_url }}">{{ t.preface | default: "Preface" }}</a></li>
+  </ul>
+  {%- for ch in toc -%}
+  {%- if ch.sections.size > 0 %}
+  <div class="chapter">
+    <p class="caption">{{ ch.title }}</p>
+    <ul class="sections">
+    {%- for s in ch.sections -%}
+      <li{% if s.slug == page.slug %} class="active" aria-current="page"{% endif %}>
+        <a href="{{ prefix | append: '/' | append: s.slug | relative_url }}">{{ s.title }}</a>
+      </li>
+    {%- endfor -%}
+    </ul>
+  </div>
+  {%- endif -%}
+  {%- endfor %}
+</nav>

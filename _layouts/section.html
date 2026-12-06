@@ -1,0 +1,63 @@
+---
+layout: base
+---
+{%- assign toc = site.data.toc[page.lang] | default: site.data.toc.en -%}
+{%- assign t = site.ui[page.lang] | default: site.ui.en -%}
+{%- assign prefix = "" -%}{%- if page.lang != "en" -%}{%- assign prefix = "/" | append: page.lang -%}{%- endif -%}
+{%- comment -%} Flatten the table of contents to find the previous and next sections. {%- endcomment -%}
+{%- assign prev = nil -%}{%- assign next = nil -%}{%- assign found = false -%}{%- assign last = nil -%}
+{%- for ch in toc -%}{%- for s in ch.sections -%}
+  {%- if found and next == nil -%}{%- assign next = s -%}{%- endif -%}
+  {%- if s.slug == page.slug -%}{%- assign found = true -%}{%- assign prev = last -%}{%- endif -%}
+  {%- assign last = s -%}
+{%- endfor -%}{%- endfor -%}
+<div class="page">
+  <main>
+    <article>
+      <header class="section-head">
+        <h1>{{ page.title }}</h1>
+      </header>
+      {{ content }}
+    </article>
+    <nav class="prevnext">
+      {%- if prev -%}<a class="prev" href="{{ prefix | append: '/' | append: prev.slug | relative_url }}"><small>{{ t.prev }}</small><span>{{ prev.title }}</span></a>{%- else -%}<span></span>{%- endif -%}
+      {%- if next -%}<a class="next" href="{{ prefix | append: '/' | append: next.slug | relative_url }}"><small>{{ t.next }}</small><span>{{ next.title }}</span></a>{%- endif -%}
+    </nav>
+    {% include comments.html %}
+  </main>
+  <aside class="pagetoc" aria-label="{{ t.on_this_page }}">
+    <p class="pagetoc-title">{{ t.on_this_page }}</p>
+    <ul id="pagetoc"></ul>
+  </aside>
+</div>
+<script>
+(function(){
+  /* Build the page's own contents from its numbered h2 headings: once in the right-hand
+     column, and once nested under the active entry of the sidebar (collapsible). */
+  var hs=[].slice.call(document.querySelectorAll('article h2[id]')).filter(function(h){return h.id!=='references'});
+  var right=document.getElementById('pagetoc'), active=document.querySelector('.toc li.active');
+  if(!hs.length){document.querySelector('.pagetoc').style.display='none';return}
+  var sub=document.createElement('ul'); sub.className='subsections';
+  hs.forEach(function(h){
+    [right,sub].forEach(function(list){
+      var li=document.createElement('li'), a=document.createElement('a');
+      a.href='#'+h.id; a.innerHTML=h.innerHTML; a.dataset.target=h.id; li.appendChild(a); list.appendChild(li);
+    });
+  });
+  if(active){
+    var b=document.createElement('button'); b.type='button'; b.className='chev'; b.setAttribute('aria-label','{{ t.toggle_sub }}');
+    b.setAttribute('aria-expanded','true');
+    b.innerHTML='<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+    b.onclick=function(){var o=active.classList.toggle('collapsed');b.setAttribute('aria-expanded',!o)};
+    active.appendChild(b); active.appendChild(sub);
+  }
+  /* Highlight the heading currently being read. */
+  var links=document.querySelectorAll('a[data-target]');
+  function spy(){
+    var cur=hs[0].id;
+    hs.forEach(function(h){if(h.getBoundingClientRect().top<120)cur=h.id});
+    links.forEach(function(a){a.classList.toggle('current',a.dataset.target===cur)});
+  }
+  window.addEventListener('scroll',spy,{passive:true}); spy();
+})();
+</script>

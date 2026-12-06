@@ -1,0 +1,50 @@
+# Standalone site for Post-Training LLMs from First Principles, served at machinelearningcoban.com/posttrainingllm.
+# If this folder becomes a GitHub repo named "posttrainingllm" with Pages enabled, and the
+# main site's repo already uses the custom domain machinelearningcoban.com, GitHub serves it
+# at machinelearningcoban.com/posttrainingllm automatically. Only the domain is shared.
+title: "Post-Training LLMs from First Principles"
+subtitle: ""
+# PDF download links (top bar and home page). Off until a PDF is built from these pages.
+show_pdf: false
+author: ""
+url: "https://machinelearningcoban.com"
+baseurl: "/posttrainingllm"
+main_site: "https://machinelearningcoban.com"
+# GitHub icon in the top bar.
+repo_url: "https://github.com/tiepvupsu/posttrainingllm"
+
+# Math renderer: katex (fast, default) or mathjax. Any page can be viewed with the other one
+# by adding ?math=mathjax or ?math=katex to its URL, to compare them side by side.
+math: katex
+
+# Comments (Disqus) at the bottom of every section page. The thread identifier is the page's
+# stable slug ("posttrainingllm/policy-gradient", "posttrainingllm/vi/policy-gradient"), so
+# renumbering a section never orphans its comments. Comments load only in production builds
+# (GitHub Pages, or JEKYLL_ENV=production locally), so local previews never create threads.
+# "tabml" is the shortname already used on machinelearningcoban.com/tabml_book; to give this site
+# its own comment admin, create a new Disqus site (e.g. "posttrainingllm") and change it here.
+disqus:
+  shortname: tabml
+  canonical_base: "https://machinelearningcoban.com/posttrainingllm"
+
+# Languages. English pages live at /<slug>, Vietnamese at /vi/<slug> with the same slug.
+# Each page sets `lang`; the sidebar reads _data/toc/<lang>.yml (falls back to English).
+languages: [en, vi]
+ui:
+  en: {contents: "Contents", prev: "Previous", next: "Next", pdf_section: "PDF of this section",
+       pdf_book: "Everything as one PDF", home: "Machine Learning cơ bản",
+       other_lang: "Tiếng Việt", draft: "Draft",
+       comments: "Comments", comments_off: "Comments appear on the published site.",
+       search: "Search this site...", no_results: "No matches", toggle_nav: "Toggle navigation", fullscreen: "Fullscreen mode",
+       source: "Source repository", download: "Download PDF", on_this_page: "Contents",
+       toggle_sub: "Show or hide subsections"}
+  vi: {contents: "Mục lục", prev: "Bài trước", next: "Bài sau", pdf_section: "PDF của mục này",
+       pdf_book: "Toàn bộ (PDF)", home: "Machine Learning cơ bản",
+       other_lang: "English", draft: "Bản nháp",
+       comments: "Bình luận", comments_off: "Phần bình luận hiển thị trên trang chính thức.",
+       search: "Tìm trong trang...", no_results: "Không tìm thấy", toggle_nav: "Ẩn/hiện mục lục", fullscreen: "Toàn màn hình",
+       source: "Mã nguồn", download: "Tải PDF", on_this_page: "Nội dung",
+       toggle_sub: "Ẩn/hiện các mục con"}
+
+markdown: kramdown
+exclude: [Gemfile, Gemfile.lock, README.md, WRITING.md, vendor, LICENSE, LICENSE-TEXT, LICENSE-CODE]

@@ -1,0 +1,29 @@
+---
+layout: null
+---
+{%- comment -%}
+  Full-text search index, rebuilt by Jekyll on every build: one entry per <h2> of every section page.
+  u = url#anchor, p = page title, h = heading, l = language, c = plain text.
+{%- endcomment -%}
+{%- assign out = "" | split: "" -%}
+{%- for pg in site.pages -%}{%- if pg.layout == "section" -%}
+{%- assign html = pg.content | markdownify | split: '<h2 id="references"' | first -%}
+{%- assign chunks = html | split: "<h2 " -%}
+{%- for chunk in chunks -%}
+  {%- if forloop.first -%}
+    {%- assign anchor = "" -%}{%- assign head = pg.title -%}{%- assign body = chunk -%}
+  {%- else -%}
+    {%- assign hp = chunk | split: "</h2>" -%}
+    {%- assign anchor = hp[0] | split: 'id="' | last | split: '"' | first -%}
+    {%- assign head = hp[0] | split: ">" | shift | join: ">" | strip_html | strip -%}
+    {%- assign body = hp | shift | join: "</h2>" -%}
+  {%- endif -%}
+  {%- assign text = body | strip_html | replace: "\(", "" | replace: "\)", "" | replace: "\[", "" | replace: "\]", "" | normalize_whitespace | strip -%}
+  {%- if text != "" -%}
+    {%- capture url -%}{{ pg.permalink }}{% if anchor != "" %}#{{ anchor }}{% endif %}{%- endcapture -%}
+    {%- capture entry -%}{"u":{{ url | jsonify }},"p":{{ pg.title | jsonify }},"h":{{ head | jsonify }},"l":{{ pg.lang | default: "en" | jsonify }},"c":{{ text | jsonify }}}{%- endcapture -%}
+    {%- assign out = out | push: entry -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- endif -%}{%- endfor -%}
+[{{ out | join: "," }}]

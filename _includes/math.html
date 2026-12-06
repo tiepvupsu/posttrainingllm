@@ -1,0 +1,65 @@
+<!-- Math: KaTeX by default, MathJax with ?math=mathjax (or site.math: mathjax). Pages are Markdown:
+     kramdown turns $$...$$ into \( \) inline and \[ \] on its own lines. Before rendering, this script
+     numbers every display equation that has \label{eq:...} on the page as (1), (2), ..., gives it that
+     id, and fills empty links [](#eq:...) with the number. It also styles the first bold line of a box
+     or theorem as its title. The book's macros (\pit, \given, \E, \KL, ...) are defined below. -->
+<script>
+window.PTL_MACROS = {"\\pit": "\\pi_\\theta", "\\given": "\\,|\\,", "\\E": "\\mathbb{E}", "\\R": "\\mathbb{R}",
+  "\\Var": "\\operatorname{Var}", "\\Cov": "\\operatorname{Cov}", "\\tr": "\\operatorname{tr}", "\\KL": "\\mathrm{KL}",
+  "\\grad": "\\nabla_\\theta", "\\1": "\\mathbb{1}", "\\argmax": "\\operatorname*{arg\\,max}",
+  "\\argmin": "\\operatorname*{arg\\,min}", "\\bm": "\\boldsymbol{#1}"};
+window.ptlPrep = function () {
+  var main = document.querySelector("main"); if (!main || window.ptlPrepped) return; window.ptlPrepped = true;
+  /* box and theorem titles: a first paragraph that is only bold text */
+  main.querySelectorAll(".keyidea, .derivation, .workedexample, .pitfall, .llmlink, .analogy, .interview, .theorem").forEach(function (box) {
+    var p = box.firstElementChild;
+    if (p && p.tagName === "P" && p.children.length === 1 && p.firstElementChild.tagName === "STRONG" &&
+        p.textContent.trim() === p.firstElementChild.textContent.trim()) {
+      p.className = box.classList.contains("theorem") ? "theorem-title" : "box-title";
+    }
+  });
+  /* equation labels -> per-page numbers */
+  var nums = {}, n = 0, walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) if (walker.currentNode.nodeValue.indexOf("\\label{") >= 0) nodes.push(walker.currentNode);
+  nodes.forEach(function (node) {
+    node.nodeValue = node.nodeValue.replace(/\\label\{([^}]*)\}/g, function (_, id) {
+      nums[id] = ++n;
+      var a = document.createElement("span"); a.id = id; a.className = "eq-anchor";
+      node.parentNode.insertBefore(a, node);
+      return "\\tag{" + n + "}";
+    });
+  });
+  main.querySelectorAll('a[href^="#eq:"]').forEach(function (a) {
+    var id = decodeURIComponent(a.getAttribute("href").slice(1));
+    if (!a.textContent.trim() && nums[id]) a.textContent = "(" + nums[id] + ")";
+  });
+};
+document.addEventListener("DOMContentLoaded", window.ptlPrep);
+(function () {
+  var q = new URLSearchParams(location.search).get("math");
+  var engine = q || "{{ site.math | default: 'katex' }}";
+  document.documentElement.dataset.math = engine;
+  function load(src, cb) { var s = document.createElement("script"); s.src = src; s.defer = true; s.onload = cb; document.head.appendChild(s); }
+  if (engine === "mathjax") {
+    window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]], tags: "none", macros: Object.fromEntries(Object.entries(window.PTL_MACROS).map(function (e) {
+                         return [e[0].slice(1), e[1].indexOf("#1") >= 0 ? [e[1], 1] : e[1]]; })) },
+                       chtml: { scale: 1.0 }, startup: { ready: function () { window.ptlPrep(); MathJax.startup.defaultReady(); } }, options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] } };
+    load("https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js");
+  } else {
+    var css = document.createElement("link"); css.rel = "stylesheet";
+    css.href = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"; document.head.appendChild(css);
+    load("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js", function () {
+      load("https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js", function () {
+        var go = function () {
+        window.ptlPrep();
+        renderMathInElement(document.querySelector("main"), {
+          delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }],
+          throwOnError: false, macros: window.PTL_MACROS
+        });
+        };
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+      });
+    });
+  }
+})();
+</script>

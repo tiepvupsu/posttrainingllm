@@ -1,0 +1,74 @@
+[
+ {
+  "number": 1,
+  "title": "Language Models as Policies",
+  "sections": [
+   {
+    "number": "0",
+    "title": "Introduction",
+    "slug": "basics"
+   },
+   {
+    "number": "0.1",
+    "title": "Tokens, templates, and base versus instruct models",
+    "slug": "tokens"
+   },
+   {
+    "number": "0.2",
+    "title": "The next-token model: what πθ(aₜ | sₜ) means",
+    "slug": "next-token"
+   },
+   {
+    "number": "0.3",
+    "title": "Sampling a response",
+    "slug": "sampling"
+   },
+   {
+    "number": "0.4",
+    "title": "Cross-entropy, entropy and KL",
+    "slug": "entropy-kl"
+   },
+   {
+    "number": "0.5",
+    "title": "Expectations and Monte Carlo estimates",
+    "slug": "monte-carlo"
+   },
+   {
+    "number": "0.6",
+    "title": "Summary",
+    "slug": "basics-summary"
+   }
+  ]
+ },
+ {
+  "number": 2,
+  "title": "Post-Training and Supervised Fine-Tuning",
+  "sections": [
+   {
+    "number": "1",
+    "title": "Introduction",
+    "slug": "landscape"
+   },
+   {
+    "number": "1.1",
+    "title": "What post-training is for",
+    "slug": "goals"
+   },
+   {
+    "number": "1.2",
+    "title": "Supervised fine-tuning (SFT)",
+    "slug": "sft"
+   },
+   {
+    "number": "1.3",
+    "title": "Sampling responses for training",
+    "slug": "generation"
+   },
+   {
+    "number": "1.4",
+    "title": "Summary",
+    "slug": "landscape-summary"
+   }
+  ]
+ }
+]
