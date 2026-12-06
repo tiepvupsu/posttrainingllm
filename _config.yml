@@ -47,4 +47,4 @@ ui:
        toggle_sub: "Ẩn/hiện các mục con"}
 
 markdown: kramdown
-exclude: [Gemfile, Gemfile.lock, README.md, WRITING.md, vendor, LICENSE, LICENSE-TEXT, LICENSE-CODE]
+exclude: [Gemfile, Gemfile.lock, README.md, README.public.md, WRITING.md, publish.sh, vendor, LICENSE, LICENSE-TEXT, LICENSE-CODE]
