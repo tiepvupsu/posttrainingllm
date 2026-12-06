@@ -8,8 +8,8 @@
 {%- endcomment -%}
 <nav class="toc" aria-label="{{ t.contents }}">
   <ul class="front">
-    <li{% if page.layout == "home" %} class="active" aria-current="page"{% endif %}><a href="{{ prefix | append: '/' | relative_url }}">{{ t.contents }}</a></li>
-    <li{% if page.slug == "preface" %} class="active" aria-current="page"{% endif %}><a href="{{ prefix | append: '/preface' | relative_url }}">{{ t.preface | default: "Preface" }}</a></li>
+    <li{% if page.url == "/contents" or page.url == "/contents.html" %} class="active" aria-current="page"{% endif %}><a href="{{ prefix | append: '/contents' | relative_url }}">{{ t.contents }}</a></li>
+    <li{% if page.slug == "preface" %} class="active" aria-current="page"{% endif %}><a href="{{ prefix | append: '/' | relative_url }}">{{ t.preface | default: "Preface" }}</a></li>
   </ul>
   {%- for ch in toc -%}
   {%- if ch.sections.size > 0 %}

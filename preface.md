@@ -4,7 +4,7 @@ lang: "en"
 title: "Preface"
 number: ""
 slug: "preface"
-permalink: "/preface"
+permalink: "/"
 ---
 
 Ten years ago, deep learning was still a green field. I was wrapping up my PhD and starting to look for a job, so I decided to review my machine learning knowledge and dig deeper into the intuition behind each algorithm. I found that the best way to learn something was to write it up and share it. At the time, machine learning was still new to most engineers and students in Vietnam, so I wrote in Vietnamese, for friends and students who lacked a reliable source to learn from.

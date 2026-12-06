@@ -11,6 +11,8 @@ layout: base
   {%- if s.slug == page.slug -%}{%- assign found = true -%}{%- assign prev = last -%}{%- endif -%}
   {%- assign last = s -%}
 {%- endfor -%}{%- endfor -%}
+{%- comment -%} The Preface (the home page) is not in the contents list: it leads to the first section. {%- endcomment -%}
+{%- if page.slug == "preface" -%}{%- assign next = toc[0].sections[0] -%}{%- endif -%}
 <div class="page">
   <main>
     <article>
