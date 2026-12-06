@@ -119,7 +119,7 @@ pre { background: var(--panel); padding: .8rem 1rem; overflow-x: auto; border-ra
 .math.display:target, .theorem:target, figure:target { background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 4px; }
 
 /* boxes (tcolorbox in the PDF) */
-.keyidea, .derivation, .workedexample, .pitfall, .llmlink, .analogy, .interview {
+.keyidea, .derivation, .workedexample, .pitfall, .llmlink, .analogy {
   --c: var(--accent); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); border-radius: 6px;
   background: color-mix(in srgb, var(--c) 5%, var(--bg)); margin: 1.2rem 0; padding: 0 1rem .4rem; }
 .box-title { margin: 0 -1rem .5rem; padding: .35rem 1rem; font-family: var(--sans); font-size: .8rem; font-weight: 650;
@@ -127,7 +127,7 @@ pre { background: var(--panel); padding: .8rem 1rem; overflow-x: auto; border-ra
 .derivation { background: var(--bg); }
 .derivation .box-title { background: color-mix(in srgb, var(--c) 70%, var(--bg)); color: #fff; }
 .workedexample { --c: var(--muted); }
-.pitfall { --c: var(--warn); } .llmlink { --c: var(--llm); } .analogy { --c: var(--analogy-c); } .interview { --c: var(--ink); }
+.pitfall { --c: var(--warn); } .llmlink { --c: var(--llm); } .analogy { --c: var(--analogy-c); }
 
 /* theorems and proofs */
 .theorem { border-left: 3px solid var(--accent); padding: .1rem 0 .1rem 1rem; margin: 1.2rem 0; }

@@ -62,8 +62,8 @@ Text, math and lists as usual.
 </div>
 ```
 
-Classes: `keyidea` (Key idea), `workedexample`, `derivation` (Step by step), `pitfall`, `llmlink`, `analogy`,
-`interview`. Theorems: `<div class="theorem theorem-proposition" id="prop:name" markdown="1">` with
+Classes: `keyidea` (Key idea), `workedexample`, `derivation` (Step by step), `pitfall`, `llmlink`, `analogy`.
+Theorems: `<div class="theorem theorem-proposition" id="prop:name" markdown="1">` with
 `**Proposition (Its name)**` as the first line; `<div class="proof" markdown="1">` for a proof.
 Keep the blank lines after `<div ...>` and before `</div>`.
 

@@ -11,7 +11,7 @@ window.PTL_MACROS = {"\\pit": "\\pi_\\theta", "\\given": "\\,|\\,", "\\E": "\\ma
 window.ptlPrep = function () {
   var main = document.querySelector("main"); if (!main || window.ptlPrepped) return; window.ptlPrepped = true;
   /* box and theorem titles: a first paragraph that is only bold text */
-  main.querySelectorAll(".keyidea, .derivation, .workedexample, .pitfall, .llmlink, .analogy, .interview, .theorem").forEach(function (box) {
+  main.querySelectorAll(".keyidea, .derivation, .workedexample, .pitfall, .llmlink, .analogy, .theorem").forEach(function (box) {
     var p = box.firstElementChild;
     if (p && p.tagName === "P" && p.children.length === 1 && p.firstElementChild.tagName === "STRONG" &&
         p.textContent.trim() === p.firstElementChild.textContent.trim()) {
