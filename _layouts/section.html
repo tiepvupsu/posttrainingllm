@@ -25,6 +25,7 @@ layout: base
       {%- if prev -%}<a class="prev" href="{{ prefix | append: '/' | append: prev.slug | relative_url }}"><small>{{ t.prev }}</small><span>{{ prev.title }}</span></a>{%- else -%}<span></span>{%- endif -%}
       {%- if next -%}<a class="next" href="{{ prefix | append: '/' | append: next.slug | relative_url }}"><small>{{ t.next }}</small><span>{{ next.title }}</span></a>{%- endif -%}
     </nav>
+    {% include visits.html %}
     {% include comments.html %}
   </main>
   <aside class="pagetoc" aria-label="{{ t.on_this_page }}">

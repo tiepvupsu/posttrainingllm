@@ -17,6 +17,10 @@ repo_url: "https://github.com/tiepvupsu/posttrainingllm"
 # by adding ?math=mathjax or ?math=katex to its URL, to compare them side by side.
 math: katex
 
+# Page views (GoatCounter: free, no cookies). Set to the site code, e.g. "posttrainingllm" for
+# posttrainingllm.goatcounter.com; leave empty to turn counting off. Counts only on GitHub Pages.
+goatcounter: ""
+
 # Comments (Disqus) at the bottom of every section page. The thread identifier is the page's
 # stable slug ("posttrainingllm/policy-gradient", "posttrainingllm/vi/policy-gradient"), so
 # renumbering a section never orphans its comments. Comments load only in production builds
@@ -37,14 +41,14 @@ ui:
        comments: "Comments", comments_off: "Comments appear on the published site.",
        search: "Search this site...", no_results: "No matches", toggle_nav: "Toggle navigation", fullscreen: "Fullscreen mode",
        source: "Source repository", download: "Download PDF", on_this_page: "Contents",
-       toggle_sub: "Show or hide subsections"}
+       toggle_sub: "Show or hide subsections", views: "views"}
   vi: {contents: "Mục lục", prev: "Bài trước", next: "Bài sau", pdf_section: "PDF của mục này",
        pdf_book: "Toàn bộ (PDF)", home: "Machine Learning cơ bản",
        other_lang: "English", draft: "Bản nháp",
        comments: "Bình luận", comments_off: "Phần bình luận hiển thị trên trang chính thức.",
        search: "Tìm trong trang...", no_results: "Không tìm thấy", toggle_nav: "Ẩn/hiện mục lục", fullscreen: "Toàn màn hình",
        source: "Mã nguồn", download: "Tải PDF", on_this_page: "Nội dung",
-       toggle_sub: "Ẩn/hiện các mục con"}
+       toggle_sub: "Ẩn/hiện các mục con", views: "lượt xem"}
 
 markdown: kramdown
 exclude: [Gemfile, Gemfile.lock, README.md, README.public.md, WRITING.md, publish.sh, vendor, LICENSE, LICENSE-TEXT, LICENSE-CODE]
