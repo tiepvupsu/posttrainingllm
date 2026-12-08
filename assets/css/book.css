@@ -114,19 +114,27 @@ article p { margin: .7rem 0; }
 article li > p { margin: .25rem 0; }
 code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85em; }
 pre { background: var(--panel); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; }
+/* syntax colors for tagged code blocks (Rouge token classes) */
+.highlight :is(.c, .c1, .cm, .ch, .cs, .cp, .cpf, .sd) { color: var(--muted); font-style: italic; }
+.highlight :is(.k, .kc, .kd, .kn, .kp, .kr, .kt, .ow) { color: var(--llm); }
+.highlight :is(.s, .s1, .s2, .sa, .sb, .sc, .se, .sh, .si, .sx, .sr, .ss, .dl) { color: var(--analogy-c); }
+.highlight :is(.m, .mi, .mf, .mh, .mo, .mb, .il) { color: var(--warn); }
+.highlight :is(.nf, .fm, .nc, .nd, .nb, .bp) { color: var(--accent); }
 .math.display { display: block; overflow-x: auto; overflow-y: hidden; margin: .8rem 0; }
 :target, article h2 { scroll-margin-top: 3.8rem; }
 .math.display:target, .theorem:target, figure:target { background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: 4px; }
 
 /* boxes (tcolorbox in the PDF) */
-.keyidea, .derivation, .workedexample, .pitfall, .llmlink, .analogy {
+.keyidea, .derivation, .example, .pitfall, .llmlink, .analogy {
   --c: var(--accent); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); border-radius: 6px;
   background: color-mix(in srgb, var(--c) 5%, var(--bg)); margin: 1.2rem 0; padding: 0 1rem .4rem; }
 .box-title { margin: 0 -1rem .5rem; padding: .35rem 1rem; font-family: var(--sans); font-size: .8rem; font-weight: 650;
   background: color-mix(in srgb, var(--c) 14%, var(--bg)); color: var(--c); border-radius: 5px 5px 0 0; }
 .derivation { background: var(--bg); }
 .derivation .box-title { background: color-mix(in srgb, var(--c) 70%, var(--bg)); color: #fff; }
-.workedexample { --c: var(--muted); }
+.derivation summary { cursor: pointer; }
+.derivation details:not([open]) summary { margin-bottom: -.4rem; border-radius: 5px; }
+.example { --c: var(--muted); }
 .pitfall { --c: var(--warn); } .llmlink { --c: var(--llm); } .analogy { --c: var(--analogy-c); }
 
 /* theorems and proofs */
@@ -191,3 +199,17 @@ figcaption { font-size: .88rem; color: var(--muted); text-align: left; margin-to
 details { margin: .4rem 0 1rem; border-left: 3px solid var(--line); padding: .1rem 0 .1rem .8rem; }
 details > summary { cursor: pointer; color: var(--muted); font-size: .92em; }
 details[open] > summary { margin-bottom: .3rem; }
+
+/* reader highlights (assets/js/highlights.js): own ones filled, popular ones underlined */
+mark.hl, .hl-math { background: color-mix(in srgb, #f6c445 45%, transparent); color: inherit; border-radius: 2px; cursor: pointer; }
+mark.hlp { background: none; color: inherit; text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px;
+  text-underline-offset: .2em; }
+mark.hlp[data-lvl="2"] { text-decoration-style: dashed; }
+mark.hlp[data-lvl="3"] { text-decoration-style: solid; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.hlp-math { border-bottom: 2px dotted var(--accent); }
+.hl-btn { position: absolute; z-index: 40; padding: .3rem .7rem; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: .8rem; cursor: pointer;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .12); }
+.hl-btn:hover { border-color: var(--accent); color: var(--accent); }
+@media (prefers-color-scheme: dark) { mark.hl, .hl-math { background: color-mix(in srgb, #c9a227 40%, transparent); } }
+@media print { .hl-btn { display: none; } mark.hl, mark.hlp { background: none; text-decoration: none; } }

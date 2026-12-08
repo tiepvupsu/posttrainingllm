@@ -6,8 +6,6 @@ slug: "monte-carlo"
 permalink: "/monte-carlo"
 ---
 
-Almost every quantity in RL is an average over the model’s own samples: its accuracy, its expected reward, the KL above, the gradient of all of these. We never compute them exactly; we estimate them from samples.
-
 ## The expectation of a function
 
 Most averages in RL are averages of a *function* of a sample: the reward of a response, its length, its log-probability. For a random variable $$X$$ that takes values $$x$$ with probabilities $$\Pr(X=x)$$, the expectation of $$f(X)$$ weights each value of $$f$$ by the probability of the $$x$$ that produces it:
@@ -23,9 +21,9 @@ The sum runs over the values $$X$$ can take, not over a list of samples. Two spe
 
 The formula has a name, the *law of the unconscious statistician*: you never need the distribution of $$f(X)$$ itself, only that of $$X$$.
 
-<div class="workedexample" markdown="1">
+<div class="example" markdown="1">
 
-**Worked example: a fair die**
+**Example: a fair die**
 
 Let $$X$$ be a fair die roll and $$f(x)=x^2$$. Each face has probability $$1/6$$, so
 
@@ -35,7 +33,7 @@ $$
 
 This is not $$f(\E[X])=3.5^2=12.25$$. In general $$\E[f(X)]\ne f(\E[X])$$ unless $$f$$ is linear: average first and then square, and the spread of $$X$$ is lost. (The gap here, $$91/6-12.25\approx2.92$$, is exactly the variance of the die.)
 
-For the model on the discount prompt, $$X$$ is the answer (A, B or C, with probabilities $$0.5,0.3,0.2$$) and $$f$$ is the reward ($$1$$ for A, else $$0$$), so the expected reward is $$1\cdot0.5+0\cdot0.3+0\cdot0.2=0.5$$, the accuracy.
+For a language model, take the discount prompt “A shirt costs $20 after a 20% discount. What was the original price?” and group its responses by answer: A ($25, correct), B ($24) or C ($16). If $$X$$ is the answer, with probabilities $$0.5,0.3,0.2$$, and $$f$$ is the reward ($$1$$ for A, else $$0$$), the expected reward is $$1\cdot0.5+0\cdot0.3+0\cdot0.2=0.5$$, the accuracy.
 
 </div>
 
@@ -76,9 +74,9 @@ $$
 
 </div>
 
-<div class="workedexample" markdown="1">
+<div class="example" markdown="1">
 
-**Worked example: how often is the average off by 0.1?**
+**Example: how often is the average off by 0.1?**
 
 The model's answer to the discount prompt is correct with probability $$p=0.5$$, so the reward $$X$$ is $$0$$ or $$1$$, with $$\mu=0.5$$ and $$\sigma^2=p(1-p)=0.25$$. How likely is the average reward of $$n$$ samples to miss $$0.5$$ by $$0.1$$ or more?
 
@@ -92,40 +90,7 @@ With $$10$$ samples, missing by $$0.1$$ or more is the norm: only exactly five c
 
 </div>
 
-### Converging is not enough: bias, variance and cost
-
-The law of large numbers promises that the average gets there. It does not say how many samples that takes, and for a language model every sample is a full generation, which costs time and compute. Two estimators that both converge can differ greatly in how many samples they need, so in practice we prefer the more stable one.
-
-Two numbers describe an estimator $$\hat\mu$$ of $$\mu$$. Its **bias** $$\E[\hat\mu]-\mu$$ is how far it is off on average; its **variance** $$\Var(\hat\mu)$$ is how much it swings from one batch of samples to the next. Its typical squared error, the *mean squared error*, is the sum of the two:
-
-$$
-\E\big[(\hat\mu-\mu)^2\big]=\big(\E[\hat\mu]-\mu\big)^2+\Var(\hat\mu) . \label{eq:bias-variance}
-$$
-
-For the sample mean the bias is $$0$$ and the variance is $$\sigma^2/n$$ (step 2 of the proof above). To bring its error down to $$\varepsilon$$ takes about $$n\approx\sigma^2/\varepsilon^2$$ samples, so **halving $$\sigma^2$$ halves the samples, and the compute, needed for the same accuracy.** On the discount prompt, $$\sigma^2=0.25$$, and an error of $$\pm0.05$$ needs about $$100$$ samples. An estimator of the same quantity with half the variance needs $$50$$.
-
-Sometimes it pays to accept a little bias for a large cut in variance.
-
-<div class="workedexample" markdown="1">
-
-**Worked example: a pass rate from four samples**
-
-We estimate a prompt's pass rate $$p$$ from $$G=4$$ samples with $$k$$ correct. The plain average $$k/4$$ is unbiased. The *add-one* estimate $$(k+1)/6$$, which pretends we also saw one right and one wrong answer, is pulled toward $$0.5$$: it is biased, but it swings less.
-
-The error column is [](#eq:bias-variance), squared bias plus variance.
-
-| true $$p$$ | plain: bias | variance | error | add-one: bias | variance | error |
-|---|---|---|---|---|---|---|
-| $$0.5$$ | $$0$$ | $$0.063$$ | $$0.063$$ | $$0$$ | $$0.028$$ | $$0.028$$ |
-| $$0.2$$ | $$0$$ | $$0.040$$ | $$0.040$$ | $$0.10$$ | $$0.018$$ | $$0.028$$ |
-| $$0.05$$ | $$0$$ | $$0.012$$ | $$0.012$$ | $$0.15$$ | $$0.005$$ | $$0.028$$ |
-
-For $$p=0.5$$ and $$p=0.2$$ the biased estimate has the smaller error; at $$p=0.5$$ the plain average would need $$9$$ samples instead of $$4$$ to match it. For $$p=0.05$$ the bias dominates and the plain average wins. A bias is worth taking only where it is small next to the variance it removes.
-
-</div>
-
-This trade-off returns throughout RL. Baselines lower the variance of a policy gradient without adding bias; a learned critic lowers it further but adds the critic's bias; clipping and KL penalties trade a little bias for stable updates. All of them converge in the limit. They exist because the limit is expensive.
-
+The law of large numbers promises that the average gets there. It does not say how many samples that takes, and for a language model every sample is a full generation. How to compare estimators by their bias and variance, and when a biased one is better, is in [Bias and variance of an estimate](bias-variance).
 
 ## Sample means and their noise
 
@@ -137,9 +102,9 @@ $$
 
 It is unbiased: its expectation is the true value. By the law of large numbers it converges to that value as $$n$$ grows. Its noise is measured by the *standard error* $$\sigma/\sqrt n$$, the square root of the variance $$\sigma^2/n$$ from step 2 of the proof above, where $$\sigma$$ is the standard deviation of $$f$$ under $$\pit$$. For a reward of $$0$$ or $$1$$ with success rate $$p$$, $$\sigma=\sqrt{p(1-p)}$$, at most $$0.5$$. Halving the noise takes four times as many samples.
 
-<div class="workedexample" markdown="1">
+<div class="example" markdown="1">
 
-**Worked example: estimating accuracy from samples**
+**Example: estimating accuracy from samples**
 
 The model answers the discount prompt with A, B or C with probabilities $$(0.5,0.3,0.2)$$, and only A is correct, so its true accuracy is $$0.5$$. Estimate it from $$10$$, $$100$$ and $$1{,}000$$ samples.
 
@@ -147,7 +112,7 @@ The model answers the discount prompt with A, B or C with probabilities $$(0.5,0
 
 *In code:*
 
-```
+```python
 rng = np.random.default_rng(0)
 pi = np.array([0.5, 0.3, 0.2])     # P(answer A, B, C)
 r = np.array([1.0, 0.0, 0.0])      # reward: A is correct

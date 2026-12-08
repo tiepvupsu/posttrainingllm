@@ -1,0 +1,20 @@
+# Shared reader highlights for machinelearningcoban.com/posttrainingllm. See README.md.
+name = "posttrainingllm-highlights"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Pages that may call the Worker (CORS). Local previews are allowed too.
+ORIGINS = "https://machinelearningcoban.com http://localhost:4005 http://127.0.0.1:4005"
+PATH_PREFIX = "/posttrainingllm/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "posttrainingllm-highlights"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+
+# At most 30 writes per minute from one address (counted by Cloudflare, never stored).
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+simple = { limit = 30, period = 60 }

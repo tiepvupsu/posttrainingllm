@@ -11,12 +11,24 @@ window.PTL_MACROS = {"\\pit": "\\pi_\\theta", "\\given": "\\,|\\,", "\\E": "\\ma
 window.ptlPrep = function () {
   var main = document.querySelector("main"); if (!main || window.ptlPrepped) return; window.ptlPrepped = true;
   /* box and theorem titles: a first paragraph that is only bold text */
-  main.querySelectorAll(".keyidea, .derivation, .workedexample, .pitfall, .llmlink, .analogy, .theorem").forEach(function (box) {
+  main.querySelectorAll(".keyidea, .derivation, .example, .pitfall, .llmlink, .analogy, .theorem").forEach(function (box) {
     var p = box.firstElementChild;
     if (p && p.tagName === "P" && p.children.length === 1 && p.firstElementChild.tagName === "STRONG" &&
         p.textContent.trim() === p.firstElementChild.textContent.trim()) {
       p.className = box.classList.contains("theorem") ? "theorem-title" : "box-title";
     }
+  });
+  /* derivation boxes fold: the title becomes the summary, closed unless it holds a search hit */
+  main.querySelectorAll(".derivation").forEach(function (box) {
+    var title = box.querySelector(":scope > .box-title"); if (!title) return;
+    var details = document.createElement("details"), summary = document.createElement("summary");
+    summary.className = "box-title";
+    while (title.firstChild) summary.appendChild(title.firstChild);
+    title.remove();
+    details.appendChild(summary);
+    while (box.firstChild) details.appendChild(box.firstChild);
+    box.appendChild(details);
+    details.open = !!details.querySelector("mark.search-hit");
   });
   /* equation labels -> per-page numbers */
   var nums = {}, n = 0, walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT), nodes = [];
@@ -35,6 +47,21 @@ window.ptlPrep = function () {
   });
 };
 document.addEventListener("DOMContentLoaded", window.ptlPrep);
+/* Open a folded box when a link points inside it, and open all of them for printing. */
+(function () {
+  function reveal() {
+    var t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var d = t && t.closest("details");
+    if (d && !d.open) { d.open = true; t.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", reveal);
+  window.addEventListener("load", reveal);
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll(".derivation details").forEach(function (d) { d.open = true; });
+  });
+})();
+/* Scripts that read the rendered text (highlights) wait for this: math is typeset once it fires. */
+window.ptlMathDone = function () { window.ptlMathReady = true; document.dispatchEvent(new Event("ptl:math")); };
 (function () {
   var q = new URLSearchParams(location.search).get("math");
   var engine = q || "{{ site.math | default: 'katex' }}";
@@ -43,7 +70,7 @@ document.addEventListener("DOMContentLoaded", window.ptlPrep);
   if (engine === "mathjax") {
     window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]], tags: "none", macros: Object.fromEntries(Object.entries(window.PTL_MACROS).map(function (e) {
                          return [e[0].slice(1), e[1].indexOf("#1") >= 0 ? [e[1], 1] : e[1]]; })) },
-                       chtml: { scale: 1.0 }, startup: { ready: function () { window.ptlPrep(); MathJax.startup.defaultReady(); } }, options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] } };
+                       chtml: { scale: 1.0 }, startup: { ready: function () { window.ptlPrep(); MathJax.startup.defaultReady(); MathJax.startup.promise.then(window.ptlMathDone); } }, options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] } };
     load("https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js");
   } else {
     var css = document.createElement("link"); css.rel = "stylesheet";
@@ -56,6 +83,7 @@ document.addEventListener("DOMContentLoaded", window.ptlPrep);
           delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }],
           throwOnError: false, macros: window.PTL_MACROS
         });
+        window.ptlMathDone();
         };
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
       });

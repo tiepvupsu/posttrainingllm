@@ -6,11 +6,11 @@ slug: "sampling"
 permalink: "/sampling"
 ---
 
-The model gives a distribution over the next token. Generating text means drawing from it, one token at a time, and the way we draw changes which distribution the text comes from.
-
 ## Autoregressive sampling
 
-A response is produced by a loop:
+A language model writes a response one token at a time, and each new token is fed back as input for the next. This is what *autoregressive* means.
+
+The simplest version, *plain sampling*, draws every token directly from the model’s own distribution $$\pit$$. It is the basis for everything else, but many applications adjust the distribution before drawing, as described in [Decoding settings change the distribution](#decoding-settings-change-the-distribution) below. Plain sampling is the following loop:
 
 1.  Start from the prompt, $$s_0$$.
 
@@ -24,42 +24,46 @@ A response is produced by a loop:
 
 In code:
 
-```
-ids = prompt_ids
-for t in range(max_new_tokens):
-    logits = model(ids).logits[-1]      # next-token logits
-    probs = torch.softmax(logits, dim=-1)
-    next_id = torch.multinomial(probs, 1)
-    ids = torch.cat([ids, next_id])
-    if next_id == end_id:
-        break
+```python
+# P: prompt length, T: current length, V: vocabulary size
+@torch.no_grad()                                          # no gradients when sampling
+def sample_response(model, prompt_ids, end_id, max_new_tokens):
+    ids = prompt_ids                                      # (P,)
+    for _ in range(max_new_tokens):
+        logits = model(ids.unsqueeze(0)).logits[0, -1]    # (V,)  next-token logits
+        probs = torch.softmax(logits, dim=-1)             # (V,)
+        next_id = torch.multinomial(probs, 1)             # (1,)
+        ids = torch.cat([ids, next_id])                   # (T+1,)
+        if next_id.item() == end_id:
+            break
+    return ids[len(prompt_ids):]                          # response tokens only
 ```
 
-Drawn this way, a response has exactly the probability [equation (2) in the next-token model](next-token#eq:seq-prob). Real systems avoid recomputing the whole prefix at every step by caching each layer’s keys and values (the *KV cache*), and generate many responses at once.
+The function returns only the response tokens. Drawn this way, a response has exactly the probability [equation (2) in the next-token model](next-token#eq:seq-prob), whose logarithm is what `compute_response_logp` computes on [that page](next-token). Real systems avoid recomputing the whole prefix at every step by caching each layer’s keys and values (the *KV cache*), and generate many responses at once.
 
 ## Decoding settings change the distribution
 
-Step 3 rarely samples from $$\pit(\cdot\given s_t)$$ exactly as the model outputs it. Three settings are common:
+Real applications do not always use plain sampling. Over a long response, even rare bad tokens are likely to be drawn now and then, and different tasks call for more or less variety. So step 3 often draws from a modified version of $$\pit(\cdot\given s_t)$$. Three settings are common:
 
--   **Temperature** $$\tau>0$$ divides the logits before the softmax: $$\mathrm{softmax}(z/\tau)$$. $$\tau<1$$ sharpens the distribution toward the most likely token; $$\tau>1$$ flattens it. $$\tau\to0$$ is *greedy decoding*: always take the most likely token.
+-   **Temperature** $$\kappa>0$$ divides the logits before the softmax: $$\mathrm{softmax}(z/\kappa)$$. $$\kappa<1$$ sharpens the distribution toward the most likely token; $$\kappa>1$$ flattens it. $$\kappa\to0$$ is *greedy decoding*: always take the most likely token.
 
 -   **Top-$$k$$** keeps only the $$k$$ most likely tokens and renormalizes.
 
 -   **Top-$$p$$** (nucleus sampling) keeps the smallest set of most likely tokens whose probabilities add up to at least $$p$$, and renormalizes.
 
-<div class="workedexample" markdown="1">
+<div class="example" markdown="1">
 
-**Worked example: temperature and top-$$p$$ on three tokens**
+**Example: temperature and top-$$p$$ on three tokens**
 
 Take logits $$z=(2,1,0)$$ for three candidate tokens.
 
 | setting                                   |    sampling distribution    |
 |:------------------------------------------|:---------------------------:|
-| $$\tau=1$$ (the model’s own distribution) | $$(0.665,\ 0.245,\ 0.090)$$ |
-| $$\tau=0.5$$                              | $$(0.867,\ 0.117,\ 0.016)$$ |
-| $$\tau=2$$                                | $$(0.506,\ 0.307,\ 0.186)$$ |
-| $$\tau=1$$, top-$$p$$ with $$p=0.9$$      |   $$(0.731,\ 0.269,\ 0)$$   |
-| greedy ($$\tau\to0$$)                     |       $$(1,\ 0,\ 0)$$       |
+| $$\kappa=1$$ (the model’s own distribution) | $$(0.665,\ 0.245,\ 0.090)$$ |
+| $$\kappa=0.5$$                              | $$(0.867,\ 0.117,\ 0.016)$$ |
+| $$\kappa=2$$                                | $$(0.506,\ 0.307,\ 0.186)$$ |
+| $$\kappa=1$$, top-$$p$$ with $$p=0.9$$      |   $$(0.731,\ 0.269,\ 0)$$   |
+| greedy ($$\kappa\to0$$)                     |       $$(1,\ 0,\ 0)$$       |
 
 For top-$$p$$: the two most likely tokens already cover $$0.665+0.245=0.91\ge0.9$$, so the third is dropped and the remaining two are divided by $$0.91$$.
 
@@ -67,51 +71,48 @@ For top-$$p$$: the two most likely tokens already cover $$0.665+0.245=0.91\ge0.9
 
 *In code:*
 
-```
-softmax = lambda z: np.exp(z) / np.exp(z).sum()
-z = np.array([2.0, 1.0, 0.0])          # logits
-for tau in [1.0, 0.5, 2.0]:
-    print(f"tau={tau}:", softmax(z / tau))
-p = softmax(z)                          # top-p, p = 0.9
-keep = np.cumsum(p) - p < 0.9           # smallest set >= 0.9
-print("top-p:  ", np.where(keep, p, 0) / p[keep].sum())
+```python
+def compute_sampling_probs(z, temperature=1.0, top_k=None, top_p=None):
+    z = z / temperature                        # temperature > 0
+    p = np.exp(z - z.max())
+    p /= p.sum()                               # softmax
+    order = np.argsort(-p)                     # most likely first
+    if top_k is not None:
+        p[order[top_k:]] = 0                   # keep the k most likely
+        p /= p.sum()
+    if top_p is not None:
+        before = np.cumsum(p[order]) - p[order]
+        p[order[before >= top_p]] = 0          # smallest set >= top_p
+        p /= p.sum()
+    return p
+
+z = np.array([2.0, 1.0, 0.0])                  # logits
+np.set_printoptions(precision=3, suppress=True)
+print("temperature=1.0:", compute_sampling_probs(z))
+print("temperature=0.5:", compute_sampling_probs(z, temperature=0.5))
+print("temperature=2.0:", compute_sampling_probs(z, temperature=2.0))
+print("top_p=0.9:      ", compute_sampling_probs(z, top_p=0.9))
+print("top_k=1:        ", compute_sampling_probs(z, top_k=1))
 ```
 
 *Output:*
 
 ```
-tau=1.0: [0.665 0.245 0.09 ]
-tau=0.5: [0.867 0.117 0.016]
-tau=2.0: [0.506 0.307 0.186]
-top-p:   [0.731 0.269 0.   ]
+temperature=1.0: [0.665 0.245 0.09 ]
+temperature=0.5: [0.867 0.117 0.016]
+temperature=2.0: [0.506 0.307 0.186]
+top_p=0.9:       [0.731 0.269 0.   ]
+top_k=1:         [1. 0. 0.]
 ```
 
 ## Greedy decoding versus sampling
 
-Greedy decoding gives the single most likely continuation, which is often what we want when answering a user. For learning it is useless, for two reasons:
+Greedy decoding takes the most likely token at every step. This gives a repeatable answer, though not necessarily the most likely response as a whole. It suits tasks where consistency matters more than variety, such as evaluation on single-answer questions or extracting fields from a document. Chat assistants usually sample instead, which is why the same prompt can get different responses.
+
+For learning, greedy decoding is useless, for two reasons:
 
 -   **No variety, no signal.** Methods that learn from the model’s own attempts compare several of them, keeping the good ones or pushing the better ones up. Greedy decoding returns the same response every time: if it passes, every attempt passes; if it fails, every attempt fails. There is nothing to compare.
 
 -   **No exploration.** A better answer that the model gives with probability $$0.3$$ is never produced greedily, so it can never be reinforced.
 
-The spread of the next-token distributions is measured by the policy’s *entropy* ([Cross-entropy, entropy and KL](entropy-kl#sec:info-basics)). It is watched during training: if it collapses, sampling becomes nearly greedy and learning stalls.
-
-## Which settings, when
-
-The right settings depend on what the samples are for.
-
-| use                                                             | settings, and why                                                                                                                                                                                                    |
-|:----------------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| RL training (policy gradient, PPO, GRPO)                        | $$\tau=1$$, no top-$$k$$ or top-$$p$$. The update treats each sample as drawn from $$\pit$$, the distribution whose log-probabilities appear in the loss. A tempered or truncated sample comes from a different one. |
-| building data (rejection sampling, best-of-$$N$$, distillation) | Any settings; $$\tau$$ between $$0.7$$ and $$1$$ with top-$$p$$ around $$0.95$$ is common. The samples are filtered and then used as training targets, so no gradient assumes where they came from.                  |
-| evaluation                                                      | Greedy for single-answer accuracy, or the model’s recommended $$\tau$$ and top-$$p$$ when several samples are scored (pass@$$k$$, *pass@1 versus pass@$$k$$*).                                                       |
-
-If an RL run must sample at $$\tau\ne1$$, for instance slightly above $$1$$ to explore more, the trainer must compute log-probabilities from the same tempered distribution, $$\mathrm{softmax}(z/\tau)$$, or the probabilities in the loss no longer match the sampler. Truncation is harder to correct: a token outside the top-$$p$$ set has probability $$0$$ under the sampler and cannot be reweighted, so most recipes simply do not truncate. Frameworks for RL on language models handle both by default; it is still worth checking.
-
-<div class="keyidea" markdown="1">
-
-**Key idea**
-
-A response is drawn one token at a time from $$\pit(\cdot\given s_t)$$. Temperature, top-$$k$$ and top-$$p$$ change that distribution. RL training samples at $$\tau=1$$ without truncation, because its updates assume the samples come from $$\pit$$ itself; data generation and evaluation can use any settings.
-
-</div>
+How much variety sampling can produce is measured by the *entropy* of the next-token distribution ([Cross-entropy, entropy and KL](entropy-kl#sec:info-basics)). Entropy is high when the probability is spread over many tokens, and close to zero when almost all of it sits on one token. It is worth monitoring during training: if it drops close to zero, sampling behaves almost like greedy decoding, the attempts look alike, and learning stalls.

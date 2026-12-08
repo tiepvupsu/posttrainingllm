@@ -6,7 +6,7 @@
    {
     "number": "0",
     "title": "Introduction",
-    "slug": "basics"
+    "slug": "intro"
    },
    {
     "number": "0.1",
@@ -35,8 +35,18 @@
    },
    {
     "number": "0.6",
+    "title": "Bias and variance of an estimate",
+    "slug": "bias-variance"
+   },
+   {
+    "number": "0.7",
     "title": "Summary",
     "slug": "basics-summary"
+   },
+   {
+    "number": "0.8",
+    "title": "Notation",
+    "slug": "notation"
    }
   ]
  },

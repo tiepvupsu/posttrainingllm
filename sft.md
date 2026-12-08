@@ -6,9 +6,7 @@ slug: "sft"
 permalink: "/sft"
 ---
 
-Post-training can learn from demonstrations, checkers or comparisons. The simplest is demonstrations.
-
-The first post-training stage shows the model what good responses look like and trains it to produce them. Supervised fine-tuning (SFT) does this with the same next-token objective as pretraining, applied to a small, curated set of examples.
+*Supervised fine-tuning* (SFT) trains the model on examples of good responses, with the same next-token objective as pretraining. It is usually the first post-training stage.
 
 ## The data: prompts and responses
 
@@ -37,7 +35,7 @@ $$
 \mathcal L(\theta)=-\E_{(s_0,\bm a)\sim\mathcal D}\big[\log\pit(\bm a\given s_0)\big].
 $$
 
-This is the same principle as fitting a logistic regression or a click-through-rate model: choose the parameters that make the observed outcomes most probable.
+This is the same principle as fitting a logistic regression: choose the parameters that make the observed outcomes most probable.
 
 **2. Chain rule of probability.** A response is a sequence $$\bm a=(a_0,\dots,a_{T-1})$$. Any distribution over sequences factorizes exactly into next-token conditionals:
 
@@ -55,9 +53,9 @@ This is [equation (2) in the next-token model](next-token#eq:seq-prob); a transf
 **4. Masking falls out of the conditioning.** We model $$\pit(\bm a\given s_0)$$, not $$\pit(s_0)$$, so the sum runs over response tokens only. In code the model reads prompt and response in one pass, and the loss at prompt positions is ignored.
 
 </div>
-<div class="workedexample" markdown="1">
+<div class="example" markdown="1">
 
-**Worked example: a two-token response**
+**Example: a two-token response**
 
 Prompt $$s_0=$$ “`2+2=`,” response $$\bm a=(\texttt{4},\langle\text{eos}\rangle)$$. Then
 
@@ -77,13 +75,13 @@ $$
 \frac{\partial}{\partial z}\big(-\log\pit(a_t\given s_t)\big)=\pit(\cdot\given s_t)-e_{a_t}. \label{eq:ce-grad}
 $$
 
-The gradient is “predicted distribution minus target.” In the example, if the model’s probabilities over $$\{\texttt{3},\texttt{4},\texttt{5}\}$$ (ignoring the rest of the vocabulary) are $$(0.05,0.9,0.05)$$, the gradient on those logits is $$(0.05,-0.1,0.05)$$: gradient descent raises the logit of the correct token and lowers the others in proportion to how much probability they took. We will meet the same vector, with the opposite sign, as the score of a softmax policy in *Policy gradients: learning from the model’s own samples*.
+The gradient is “predicted distribution minus target.” In the example, if the model’s probabilities over $$\{\texttt{3},\texttt{4},\texttt{5}\}$$ (ignoring the rest of the vocabulary) are $$(0.05,0.9,0.05)$$, the gradient on those logits is $$(0.05,-0.1,0.05)$$: gradient descent raises the logit of the correct token and lowers the others in proportion to how much probability they took. The same vector, with the opposite sign, is the gradient $$\nabla_z\log\pi(a)=e_a-\pi$$ in [the log-derivative trick](monte-carlo#from-samples-to-a-gradient-the-log-derivative-trick), where policy gradients start.
 
 ## Averaging over tokens {#sec:sft-averaging}
 
 **Sum or mean?** Equation [](#eq:sft) sums over tokens and averages over examples, so long responses contribute more to the gradient than short ones. Implementations differ: averaging over all response tokens in the batch (each token weighs the same) is the most common; averaging per sequence first (each example weighs the same) is the other option. The choice changes how much the model learns from long versus short responses, and the same question returns, with sharper consequences, in RL. In PyTorch the token-averaged loss is one line:
 
-```
+```python
 loss = F.cross_entropy(logits[:, :-1].flatten(0, 1),
                        labels[:, 1:].flatten(),
                        ignore_index=-100)
@@ -92,7 +90,7 @@ loss = F.cross_entropy(logits[:, :-1].flatten(0, 1),
 
 ## What SFT learns: the demonstrator
 
-SFT is maximum likelihood, so it has a clean interpretation. If the responses come from a demonstrator policy $$\pi_D(\bm a\given s_0)$$, then
+Because SFT is maximum likelihood, its optimum can be stated exactly. If the responses come from a demonstrator policy $$\pi_D(\bm a\given s_0)$$, then
 
 $$
 \mathcal L_{\text{SFT}}(\theta)=\E_{s_0}\big[\KL\big(\pi_D(\cdot\given s_0)\,\|\,\pit(\cdot\given s_0)\big)\big]+\text{const},
@@ -116,9 +114,9 @@ $$
 The demonstrations are samples from $$\pi_D$$, so the SFT loss is a Monte Carlo estimate of the cross-entropy term. The two objectives differ by the demonstrator’s entropy $$H(\pi_D)$$, a constant, and have the same minimizer.
 
 </div>
-<div class="workedexample" markdown="1">
+<div class="example" markdown="1">
 
-**Worked example: SFT on the running example**
+**Example: SFT on the running example**
 
 Suppose annotators answering the discount prompt wrote A half the time, B $$30\%$$ of the time and C $$20\%$$: $$\pi_D=(0.5,0.3,0.2)$$. Compare three candidate models by their SFT loss (the cross-entropy against $$\pi_D$$):
 
@@ -134,7 +132,7 @@ SFT prefers the copy and strongly penalizes the model that commits to the correc
 
 *In code:*
 
-```
+```python
 pi_D = np.array([0.5, 0.3, 0.2])      # annotators' answers
 models = {"copy":    [0.5, 0.3, 0.2],
           "uniform": [1/3, 1/3, 1/3],
@@ -180,11 +178,9 @@ SFT therefore imitates; it does not optimize. With perfect demonstrations that i
 
 **Pitfall: exposure bias**
 
-During SFT the model always conditions on the demonstrator’s prefix $$s_t$$; at test time it conditions on its *own*. A small per-token error rate $$\epsilon$$ can therefore compound: once the model drifts into prefixes the demonstrator never produced, it has no training signal for how to recover. For imitation learning in general the expected cost grows like $$\epsilon T^2$$ rather than $$\epsilon T$$ ([Ross, Gordon, and Bagnell 2011](#ref-ross2011)). Training on the model’s *own* samples (everything from *Rejection sampling and expert iteration* on) avoids this.
+During SFT the model always conditions on the demonstrator’s prefix $$s_t$$; at test time it conditions on its *own*. A small per-token error rate $$\epsilon$$ can therefore compound: once the model drifts into prefixes the demonstrator never produced, it has no training signal for how to recover. For imitation learning in general the expected cost grows like $$\epsilon T^2$$ rather than $$\epsilon T$$ ([Ross, Gordon, and Bagnell 2011](#ref-ross2011)). Training on the model’s *own* samples, as every method after SFT does, avoids this.
 
 </div>
-
-Every method after SFT in Part I trains on the model’s own samples, and so avoids this mismatch.
 
 ## What SFT trains {#sec:sft-weights}
 
@@ -204,9 +200,9 @@ For a $$4096\times4096$$ projection, full fine-tuning trains $$16.8$$ million pa
 
 -   **What to watch.** Held-out loss on SFT data tells you whether the model fits the format; it does not tell you whether answers are good. Evaluate on the tasks you care about, and read samples.
 
--   **Why it is always the first stage.** SFT is cheap and stable, and it moves the model into the right region (chat format, instruction following, a style of reasoning) from which the later stages can improve it.
+-   **Why it comes first.** SFT is cheap and stable. It teaches the chat format, instruction following and a style of reasoning, which gives the later stages a reasonable model to start from.
 
-**The limit, and what comes next.** SFT needs someone to write good responses, and it reproduces whatever mix of good and bad responses they wrote. On the running example it is stuck at $$50\%$$ accuracy. To do better, the model must be told which of its *own* answers are good. The cheapest way is a checker.
+**The limit, and what comes next.** SFT needs someone to write good responses, and it reproduces whatever mix of good and bad responses they wrote. On the running example it is stuck at $$50\%$$ accuracy. To do better, the model must be told which of its *own* answers are good. The cheapest way to tell it is a checker.
 
 ## References
 

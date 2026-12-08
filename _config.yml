@@ -21,6 +21,13 @@ math: katex
 # posttrainingllm.goatcounter.com; leave empty to turn counting off. Counts only on GitHub Pages.
 goatcounter: "mlcoban"
 
+# Reader highlights: select text and press "Highlight"; saved in the reader's browser. Set
+# highlights_api to the deployed Worker (worker/highlights/README.md) to also share them anonymously:
+# passages highlighted by at least highlights_min readers are then underlined for everyone.
+# Empty keeps highlights private to each browser. Sharing is on only in production builds.
+highlights_api: ""
+highlights_min: 2
+
 # Comments (Disqus) at the bottom of every section page. The thread identifier is the page's
 # stable slug ("posttrainingllm/policy-gradient", "posttrainingllm/vi/policy-gradient"), so
 # renumbering a section never orphans its comments. Comments load only in production builds
@@ -41,14 +48,16 @@ ui:
        comments: "Comments", comments_off: "Comments appear on the published site.",
        search: "Search this site...", no_results: "No matches", toggle_nav: "Toggle navigation", fullscreen: "Fullscreen mode",
        source: "Source repository", download: "Download PDF", on_this_page: "Contents",
-       toggle_sub: "Show or hide subsections", views: "views"}
+       toggle_sub: "Show or hide subsections", views: "views",
+       highlight: "Highlight", unhighlight: "Remove highlight", hl_readers: "Highlighted by {n} readers"}
   vi: {contents: "Mục lục", prev: "Bài trước", next: "Bài sau", pdf_section: "PDF của mục này",
        pdf_book: "Toàn bộ (PDF)", home: "Machine Learning cơ bản",
        other_lang: "English", draft: "Bản nháp",
        comments: "Bình luận", comments_off: "Phần bình luận hiển thị trên trang chính thức.",
        search: "Tìm trong trang...", no_results: "Không tìm thấy", toggle_nav: "Ẩn/hiện mục lục", fullscreen: "Toàn màn hình",
        source: "Mã nguồn", download: "Tải PDF", on_this_page: "Nội dung",
-       toggle_sub: "Ẩn/hiện các mục con", views: "lượt xem"}
+       toggle_sub: "Ẩn/hiện các mục con", views: "lượt xem",
+       highlight: "Đánh dấu", unhighlight: "Bỏ đánh dấu", hl_readers: "{n} người đọc đã đánh dấu"}
 
 markdown: kramdown
-exclude: [Gemfile, Gemfile.lock, README.md, README.public.md, WRITING.md, publish.sh, vendor, LICENSE, LICENSE-TEXT, LICENSE-CODE]
+exclude: [worker, Gemfile, Gemfile.lock, README.md, README.public.md, WRITING.md, publish.sh, vendor, LICENSE, LICENSE-TEXT, LICENSE-CODE]

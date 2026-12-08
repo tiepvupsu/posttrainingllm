@@ -26,6 +26,6 @@ This time I am writing in English, for three reasons. Vietnamese students and en
 So this site is the old habit again: learning a field by writing it up and sharing it. Its main purpose is simple, to share what I have learned. It follows the same style as the blog: each method starts from a problem, connects to what came before, explains the intuition behind the fix, proves it, and ends with code you can run.
 
 ## How to read this site
-Part I follows a single prompt through every major post-training method and can be read on its own; the later parts, still being written, go deeper and closer to production. [Language Models as Policies](basics) collects the background the chapters rely on.
+Part I follows a single prompt through every major post-training method and can be read on its own; the later parts, still being written, go deeper and closer to production. [Language Models as Policies](intro) collects the background the chapters rely on.
 
 *Tiep Vu*
