@@ -3,10 +3,12 @@
   own browser (localStorage), no account, no cookies. When site.highlights_api is set, highlights are
   also sent anonymously to the Cloudflare Worker in worker/highlights/, and passages that at least
   site.highlights_min readers chose are underlined for everyone. Shared highlights load only in
-  production builds, or anywhere with ?hlapi=<worker URL> for testing.
+  production builds. For testing, a page served from localhost also accepts ?hlapi=<worker URL>;
+  other hosts ignore it, so a shared link cannot redirect a reader's highlights to another server.
 {%- endcomment -%}
 {%- assign t = site.ui[page.lang] | default: site.ui.en -%}
 {%- assign api = "" -%}{%- if jekyll.environment == "production" -%}{%- assign api = site.highlights_api -%}{%- endif -%}
-<script>window.ptlHlApi = new URLSearchParams(location.search).get("hlapi") || {{ api | default: "" | jsonify }};</script>
+<script>window.ptlHlApi = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get("hlapi")) ||
+  {{ api | default: "" | jsonify }};</script>
 <script defer src="{{ '/assets/js/highlights.js' | relative_url }}" data-min="{{ site.highlights_min | default: 2 }}"
         data-label="{{ t.highlight }}" data-remove="{{ t.unhighlight }}" data-readers="{{ t.hl_readers }}"></script>
