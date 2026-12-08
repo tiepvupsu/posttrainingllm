@@ -6,6 +6,9 @@
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --measure: 44rem; --sidebar: 19rem;
 }
+/* Iowan Old Style and Charter lack many Vietnamese letters: Vietnamese text uses fonts that have them all. */
+:lang(vi) { --serif: Georgia, "Times New Roman", serif; }
+[lang="vi"] { font-family: var(--serif); }
 @media (prefers-color-scheme: dark) {
   :root { --ink: #e6e8ec; --muted: #a0a8b6; --line: #2c323c; --bg: #15181d; --panel: #1c2027;
           --accent: #6ea8e6; --llm: #a68cf0; --warn: #ee9a5d; --analogy-c: #63c08d; }
