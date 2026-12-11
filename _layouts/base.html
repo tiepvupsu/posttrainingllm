@@ -10,7 +10,7 @@
   {%- for p in site.pages -%}{%- if p.slug and p.slug == page.slug -%}
   <link rel="alternate" hreflang="{{ p.lang }}" href="{{ p.url | absolute_url }}">
   {%- endif -%}{%- endfor %}
-  <link rel="stylesheet" href="{{ '/assets/css/book.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/book.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- comment -%} Restore the hidden/shown sidebar before first paint, so it never flickers. {%- endcomment %}
   <script>try{if(localStorage.getItem('ptl-sidebar')==='hidden')document.documentElement.classList.add('sidebar-hidden')}catch(e){}</script>
   {% include math.html %}
@@ -105,7 +105,7 @@
     function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
     function load(cb){
       if(idx) return cb();
-      fetch(box.dataset.base+'assets/search.json').then(function(r){return r.json()})
+      fetch(box.dataset.base+'assets/search.json?v={{ site.time | date: '%s' }}').then(function(r){return r.json()})
         .then(function(d){idx=d.filter(function(e){return e.l===lang});cb()}).catch(function(){idx=[];cb()});
     }
     function mark(s,re){return s.split(re).map(function(p,i){return i%2?'<mark>'+esc(p)+'</mark>':esc(p)}).join('')}

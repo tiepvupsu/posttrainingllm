@@ -10,5 +10,5 @@
 {%- assign api = "" -%}{%- if jekyll.environment == "production" -%}{%- assign api = site.highlights_api -%}{%- endif -%}
 <script>window.ptlHlApi = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get("hlapi")) ||
   {{ api | default: "" | jsonify }};</script>
-<script defer src="{{ '/assets/js/highlights.js' | relative_url }}" data-min="{{ site.highlights_min | default: 2 }}"
+<script defer src="{{ '/assets/js/highlights.js' | relative_url }}?v={{ site.time | date: '%s' }}" data-min="{{ site.highlights_min | default: 2 }}"
         data-label="{{ t.highlight }}" data-remove="{{ t.unhighlight }}" data-readers="{{ t.hl_readers }}"></script>
