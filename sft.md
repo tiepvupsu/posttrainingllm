@@ -6,7 +6,7 @@ slug: "sft"
 permalink: "/sft"
 ---
 
-*Supervised fine-tuning* (SFT) trains the model on examples of good responses, with the same next-token objective as pretraining. It is usually the first post-training stage.
+*Supervised fine-tuning* (SFT) uses the first of [the three signals](landscape#three-kinds-of-signal), demonstrations: it trains the model on examples of good responses, with the same next-token objective as pretraining. It is usually the first post-training stage.
 
 ## The data: prompts and responses
 
@@ -37,20 +37,9 @@ $$
 
 This is the same principle as fitting a logistic regression: choose the parameters that make the observed outcomes most probable.
 
-**2. Chain rule of probability.** A response is a sequence $$\bm a=(a_0,\dots,a_{T-1})$$. Any distribution over sequences factorizes exactly into next-token conditionals:
+**2. Split the response into tokens.** By [the sequence probability](next-token#eq:seq-prob), $$\log\pit(\bm a\given s_0)=\sum_t\log\pit(a_t\given s_t)$$. Substituting into step 1 gives [](#eq:sft). Each term $$-\log\pit(a_t\given s_t)$$ is the cross-entropy between the model’s softmax and the one-hot vector of the correct token ([Entropy, cross-entropy, and KL](entropy-kl#definitions)), which is why SFT is often described as “next-token cross-entropy on the response.”
 
-$$
-\begin{aligned}
-\pit(\bm a\given s_0)&=\pit(a_0\given s_0)\,\pit(a_1\given s_0,a_0)\cdots\pit(a_{T-1}\given s_0,\dots,a_{T-2})\\
-&=\prod_{t=0}^{T-1}\pit(a_t\given s_t).
-\end{aligned}
-$$
-
-This is [equation (2) in the next-token model](next-token#eq:seq-prob); a transformer computes every factor in one forward pass with teacher forcing ([The next-token model: what $$\pit (a_t\given s_t)$$ means](next-token#sec:next-token)).
-
-**3. Take the logarithm.** The log of a product is a sum of logs, $$\log\pit(\bm a\given s_0)=\sum_t\log\pit(a_t\given s_t)$$. Substituting into step 1 gives [](#eq:sft). Each term $$-\log\pit(a_t\given s_t)$$ is the cross-entropy between the model’s softmax and the one-hot vector of the correct token, which is why SFT is described as “next-token cross-entropy on the response” ([Cross-entropy, entropy and KL](entropy-kl#sec:info-basics)).
-
-**4. Masking falls out of the conditioning.** We model $$\pit(\bm a\given s_0)$$, not $$\pit(s_0)$$, so the sum runs over response tokens only. In code the model reads prompt and response in one pass, and the loss at prompt positions is ignored.
+**3. Masking falls out of the conditioning.** We model $$\pit(\bm a\given s_0)$$, not $$\pit(s_0)$$, so the sum runs over response tokens only. In code the model reads prompt and response in [one forward pass](next-token#estimate-response-log-probability-from-one-forward-pass), and the loss at prompt positions is ignored.
 
 </div>
 <div class="example" markdown="1">
@@ -69,17 +58,17 @@ If the model assigns $$0.9$$ to “`4`” and $$0.8$$ to end-of-sequence, the lo
 
 ## The gradient
 
-**The gradient with respect to the logits.** Write $$z\in\R^{\vert \mathcal V\vert }$$ for the logits at position $$t$$, so $$\pit(\cdot\given s_t)=\mathrm{softmax}(z)$$. Since $$\log\mathrm{softmax}(z)_a=z_a-\log\sum_be^{z_b}$$,
+Training follows the gradient of this loss, and its form is simplest with respect to the logits. Write $$z\in\R^{\vert \mathcal V\vert }$$ for the logits at position $$t$$, so $$\pit(\cdot\given s_t)=\mathrm{softmax}(z)$$. Since $$\log\mathrm{softmax}(z)_a=z_a-\log\sum_be^{z_b}$$,
 
 $$
 \frac{\partial}{\partial z}\big(-\log\pit(a_t\given s_t)\big)=\pit(\cdot\given s_t)-e_{a_t}. \label{eq:ce-grad}
 $$
 
-The gradient is “predicted distribution minus target.” In the example, if the model’s probabilities over $$\{\texttt{3},\texttt{4},\texttt{5}\}$$ (ignoring the rest of the vocabulary) are $$(0.05,0.9,0.05)$$, the gradient on those logits is $$(0.05,-0.1,0.05)$$: gradient descent raises the logit of the correct token and lowers the others in proportion to how much probability they took. The same vector, with the opposite sign, is the gradient $$\nabla_z\log\pi(a)=e_a-\pi$$ in [the log-derivative trick](monte-carlo#from-samples-to-a-gradient-the-log-derivative-trick), where policy gradients start.
+The gradient is “predicted distribution minus target.” In the example, if the model’s probabilities over $$\{\texttt{3},\texttt{4},\texttt{5}\}$$ (ignoring the rest of the vocabulary) are $$(0.05,0.9,0.05)$$, the gradient on those logits is $$(0.05,-0.1,0.05)$$: gradient descent raises the logit of the correct token and lowers the others in proportion to how much probability they took. The same vector with the opposite sign, $$\nabla_z\log\pi(a)=e_a-\pi$$, is the gradient of the log-probability of $$a$$; it comes back as [the score](policy-gradient#the-score-of-a-softmax-policy) when the model trains on its own samples.
 
 ## Averaging over tokens {#sec:sft-averaging}
 
-**Sum or mean?** Equation [](#eq:sft) sums over tokens and averages over examples, so long responses contribute more to the gradient than short ones. Implementations differ: averaging over all response tokens in the batch (each token weighs the same) is the most common; averaging per sequence first (each example weighs the same) is the other option. The choice changes how much the model learns from long versus short responses, and the same question returns, with sharper consequences, in RL. In PyTorch the token-averaged loss is one line:
+Equation [](#eq:sft) sums over tokens and averages over examples, so long responses contribute more to the gradient than short ones. Implementations differ: averaging over all response tokens in the batch (each token weighs the same) is the most common; averaging per sequence first (each example weighs the same) is the other option. The choice changes how much the model learns from long versus short responses, and the same question returns, with sharper consequences, in RL. In PyTorch the token-averaged loss is one line:
 
 ```python
 loss = F.cross_entropy(logits[:, :-1].flatten(0, 1),
@@ -96,29 +85,13 @@ $$
 \mathcal L_{\text{SFT}}(\theta)=\E_{s_0}\big[\KL\big(\pi_D(\cdot\given s_0)\,\|\,\pit(\cdot\given s_0)\big)\big]+\text{const},
 $$
 
-where the constant is the demonstrator’s entropy. SFT pulls the model toward the demonstrator, in the *forward* KL, which is mass-covering: the model is penalized for assigning low probability to anything the demonstrator does.
+where the constant is the demonstrator’s entropy. This is [cross-entropy = entropy + KL](entropy-kl#eq:ce-kl) with the data distribution $$p=\pi_D$$ and the model $$q=\pit$$: the demonstrations are samples from $$\pi_D$$, so the SFT loss is a [Monte Carlo estimate](monte-carlo) of the cross-entropy, and minimizing it minimizes the KL. SFT therefore pulls the model toward the demonstrator in the *forward* KL, which is mass-covering: the model is penalized for assigning low probability to anything the demonstrator does.
 
-<div class="derivation" markdown="1">
-
-**Step by step: SFT is forward-KL minimization**
-
-Fix a prompt and expand the definition of KL:
-
-$$
-\begin{aligned}
-\KL(\pi_D\,\|\,\pit)&=\E_{\bm a\sim\pi_D}\Big[\log\frac{\pi_D(\bm a)}{\pit(\bm a)}\Big]\\
-&=\underbrace{\E_{\pi_D}[\log\pi_D(\bm a)]}_{-H(\pi_D),\ \text{free of }\theta}\;\underbrace{-\,\E_{\pi_D}[\log\pit(\bm a)]}_{\text{cross-entropy}}.
-\end{aligned}
-$$
-
-The demonstrations are samples from $$\pi_D$$, so the SFT loss is a Monte Carlo estimate of the cross-entropy term. The two objectives differ by the demonstrator’s entropy $$H(\pi_D)$$, a constant, and have the same minimizer.
-
-</div>
 <div class="example" markdown="1">
 
 **Example: SFT on the running example**
 
-Suppose annotators answering the discount prompt wrote A half the time, B $$30\%$$ of the time and C $$20\%$$: $$\pi_D=(0.5,0.3,0.2)$$. Compare three candidate models by their SFT loss (the cross-entropy against $$\pi_D$$):
+Suppose annotators answering the [discount prompt](next-token#running-example) wrote A half the time, B $$30\%$$ of the time and C $$20\%$$: $$\pi_D=(0.5,0.3,0.2)$$. Compare three candidate models by their SFT loss (the cross-entropy against $$\pi_D$$):
 
 | model $$\big(\pit(A),\pit(B),\pit(C)\big)$$ | SFT loss  | $$\KL(\pi_D\|\pit)$$ | accuracy |
 |:--------------------------------------------|:---------:|:--------------------:|:--------:|
@@ -150,6 +123,7 @@ copy     loss=1.030 KL=0.000
 uniform  loss=1.099 KL=0.069
 commit   loss=2.313 KL=1.283
 ```
+
 <div class="theorem theorem-proposition" id="prop:sft-ceiling" markdown="1">
 
 **Proposition (The demonstration ceiling)**
@@ -182,9 +156,9 @@ During SFT the model always conditions on the demonstrator’s prefix $$s_t$$; a
 
 </div>
 
-## What SFT trains {#sec:sft-weights}
+## Which weights SFT trains {#sec:sft-weights}
 
-**Which weights move.** SFT starts from the pretrained weights and continues training them; it does not add a new model. In *full fine-tuning* every parameter is updated. In *parameter-efficient* fine-tuning, most weights are frozen and a small number of new ones are trained. The most common is LoRA ([Hu and others 2022](#ref-hu2022)): for a frozen weight matrix $$W\in\R^{d\times k}$$, train a low-rank update
+SFT starts from the pretrained weights and continues training them; it does not add a new model. In *full fine-tuning* every parameter is updated. In *parameter-efficient* fine-tuning, most weights are frozen and a small number of new ones are trained. The most common is LoRA ([Hu and others 2022](#ref-hu2022)): for a frozen weight matrix $$W\in\R^{d\times k}$$, train a low-rank update
 
 $$
 W'=W+\frac{\alpha}{r}BA,\qquad B\in\R^{d\times r},\ A\in\R^{r\times k},\ r\ll\min(d,k).
@@ -202,7 +176,7 @@ For a $$4096\times4096$$ projection, full fine-tuning trains $$16.8$$ million pa
 
 -   **Why it comes first.** SFT is cheap and stable. It teaches the chat format, instruction following and a style of reasoning, which gives the later stages a reasonable model to start from.
 
-**The limit, and what comes next.** SFT needs someone to write good responses, and it reproduces whatever mix of good and bad responses they wrote. On the running example it is stuck at $$50\%$$ accuracy. To do better, the model must be told which of its *own* answers are good. The cheapest way to tell it is a checker.
+**The limit, and what comes next.** SFT needs someone to write good responses, and it reproduces whatever mix of good and bad responses they wrote. On the running example it is stuck at $$50\%$$ accuracy. To do better, the model must be told which of its *own* answers are good, and the cheapest way to tell it is a checker. [The next chapter](samples) adds one.
 
 ## References
 

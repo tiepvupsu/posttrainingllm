@@ -14,7 +14,7 @@ The simplest version, *plain sampling*, draws every token directly from the mode
 
 1.  Start from the prompt, $$s_0$$.
 
-2.  Run the model on the current text $$s_t$$ to get the logits, and the probabilities $$\pit(\cdot\given s_t)$$ by [equation (1) in the next-token model](next-token#eq:softmax).
+2.  Run the model on the current text $$s_t$$ to get the logits, and the probabilities $$\pit(\cdot\given s_t)$$ by [the softmax](next-token#eq:softmax).
 
 3.  Draw one token $$a_t$$ from that distribution.
 
@@ -25,7 +25,7 @@ The simplest version, *plain sampling*, draws every token directly from the mode
 In code:
 
 ```python
-# P: prompt length, T: current length, V: vocabulary size
+# P: prompt length, N: current length, V: vocabulary size
 @torch.no_grad()                                          # no gradients when sampling
 def sample_response(model, prompt_ids, end_id, max_new_tokens):
     ids = prompt_ids                                      # (P,)
@@ -33,13 +33,13 @@ def sample_response(model, prompt_ids, end_id, max_new_tokens):
         logits = model(ids.unsqueeze(0)).logits[0, -1]    # (V,)  next-token logits
         probs = torch.softmax(logits, dim=-1)             # (V,)
         next_id = torch.multinomial(probs, 1)             # (1,)
-        ids = torch.cat([ids, next_id])                   # (T+1,)
+        ids = torch.cat([ids, next_id])                   # (N+1,)
         if next_id.item() == end_id:
             break
     return ids[len(prompt_ids):]                          # response tokens only
 ```
 
-The function returns only the response tokens. Drawn this way, a response has exactly the probability [equation (2) in the next-token model](next-token#eq:seq-prob), whose logarithm is what `compute_response_logp` computes on [that page](next-token). Real systems avoid recomputing the whole prefix at every step by caching each layer’s keys and values (the *KV cache*), and generate many responses at once.
+The function returns only the response tokens. Drawn this way, a response has exactly [the sequence probability](next-token#eq:seq-prob), whose logarithm is what [`compute_response_logp`](next-token#estimate-response-log-probability-from-one-forward-pass) computes. Real systems avoid recomputing the whole prefix at every step by caching each layer’s keys and values (the *KV cache*), and generate many responses at once.
 
 ## Decoding settings change the distribution
 
@@ -115,4 +115,4 @@ For learning, greedy decoding is useless, for two reasons:
 
 -   **No exploration.** A better answer that the model gives with probability $$0.3$$ is never produced greedily, so it can never be reinforced.
 
-How much variety sampling can produce is measured by the *entropy* of the next-token distribution ([Cross-entropy, entropy and KL](entropy-kl#sec:info-basics)). Entropy is high when the probability is spread over many tokens, and close to zero when almost all of it sits on one token. It is worth monitoring during training: if it drops close to zero, sampling behaves almost like greedy decoding, the attempts look alike, and learning stalls.
+How much variety sampling can produce is measured by the *entropy* of the next-token distribution ([Entropy, cross-entropy, and KL](entropy-kl#definitions)). Entropy is high when the probability is spread over many tokens, and close to zero when almost all of it sits on one token. It is worth monitoring during training: if it drops close to zero, sampling behaves almost like greedy decoding, the attempts look alike, and learning stalls.

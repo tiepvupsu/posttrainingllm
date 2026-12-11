@@ -1,22 +1,22 @@
 ---
 layout: "section"
 lang: "en"
-title: "Entropy, Cross-entropy, and KL"
+title: "Entropy, cross-entropy, and KL"
 slug: "entropy-kl"
 permalink: "/entropy-kl"
 ---
 
+Training pulls a model’s next-token distribution toward the data, and RL later keeps the model from drifting too far from where it started. Both need a way to say how spread out a distribution is and how far apart two distributions are. This page defines the three quantities that do it.
+
 ## Definitions
 
-For two distributions $$p$$ and $$q$$ over the same set (here, the vocabulary):
+For two distributions $$p$$ and $$q$$ over the same set (here, the vocabulary), the three quantities below use natural logarithms, so they are measured in *nats* (with $$\log_2$$ they would be in bits):
 
 -   **Entropy** $$H(p)=-\sum_ap(a)\log p(a)$$ measures spread. It is $$0$$ when $$p$$ puts all its mass on one token and $$\log\vert \mathcal V\vert $$, its maximum, when $$p$$ is uniform. The entropy of $$\pit(\cdot\given s_t)$$ says how varied the model’s next token is at that point.
 
--   **Cross-entropy** $$\mathrm{CE}(p,q)=-\sum_ap(a)\log q(a)$$ is the average cost, in *nats* (the unit when logarithms are natural, as they are here; with $$\log_2$$ it would be bits), of coding samples from $$p$$ with a code built for $$q$$. When $$p$$ is the data and $$q$$ the model, it is the expected negative log-probability the model assigns to the data.
+-   **Cross-entropy** $$\mathrm{CE}(p,q)=-\sum_ap(a)\log q(a)$$ is the average of $$-\log q(a)$$ over draws $$a\sim p$$: how surprised $$q$$ is, on average, by data that come from $$p$$. When $$p$$ is the data and $$q$$ the model, it is the model’s average negative log-probability on the data, the usual training loss.
 
 -   **KL divergence** $$\KL(p\,\|\,q)=\sum_ap(a)\log\frac{p(a)}{q(a)}$$ measures how different a distribution $$q$$ is from a distribution $$p$$. It is never negative, and it is $$0$$ only when $$p=q$$. It is the cross-entropy minus the entropy, $$\KL(p\,\|\,q)=\mathrm{CE}(p,q)-H(p)$$: how much worse we do when we predict data from $$p$$ using $$q$$ instead of $$p$$ itself.
-
-All three are measured in nats.
 
 <div class="derivation" markdown="1">
 
@@ -41,19 +41,19 @@ So $$\KL(p\,\|\,q)\ge0$$, and it is $$0$$ only when $$q(a)=p(a)$$ for every toke
 
 ## Why minimizing cross-entropy loss minimizes KL
 
-In this section, $$p$$ is the *data* distribution of the next token and $$q$$ is the *model’s* distribution, $$\pit$$. Start from the identity:
+In this section, $$p$$ is the *data* distribution of the next token, $$p_{\text{data}}$$, and $$q$$ is the *model’s* distribution, $$\pit$$. Start from the identity:
 
 $$
 \mathrm{CE}(p,q)=H(p)+\KL(p\,\|\,q). \label{eq:ce-kl}
 $$
 
-Language models are trained by minimizing the average of $$-\log q(a)$$ over the next tokens $$a$$ in the data: the *negative log-likelihood*. For one position, the data distribution is a one-hot vector on the true token, and $$-\log q(a)$$ is exactly the cross-entropy between that vector and the model’s softmax. Averaged over the data, it is $$\mathrm{CE}(p_{\text{data}},\pit)$$. Since $$H(p_{\text{data}})$$ does not depend on $$\theta$$, [](#eq:ce-kl) says that minimizing the negative log-likelihood is the same as minimizing $$\KL(p_{\text{data}}\,\|\,\pit)$$: pulling the model toward the data distribution. Pretraining does this on documents; supervised fine-tuning does it on chosen responses ([Supervised fine-tuning (SFT)](sft#sec:sft)), and inherits both its strength and its ceiling from this fact.
+Language models are trained by minimizing the average of $$-\log q(a)$$ over the next tokens $$a$$ in the data: the *negative log-likelihood*. For one position, the data distribution is a one-hot vector on the true token, and $$-\log q(a)$$ is exactly the cross-entropy between that vector and the model’s softmax. Averaged over the data, it is $$\mathrm{CE}(p_{\text{data}},\pit)$$. Since $$H(p_{\text{data}})$$ does not depend on $$\theta$$, [](#eq:ce-kl) says that minimizing the negative log-likelihood is the same as minimizing $$\KL(p_{\text{data}}\,\|\,\pit)$$: pulling the model toward the data distribution. Pretraining does this on documents; [supervised fine-tuning](sft) does it on chosen responses, and inherits both its strength and its ceiling from this fact.
 
-The two directions of KL differ. That asymmetry matters throughout this site: supervised training minimizes $$\KL(p_{\text{data}}\,\|\,\pit)$$, while the penalty that keeps an RL-trained model close to its starting point is $$\KL(\pit\,\|\,\pi_{\text{ref}})$$, with the model first.
+The two directions of KL differ. That asymmetry matters throughout this site: supervised training minimizes $$\KL(p_{\text{data}}\,\|\,\pit)$$, while the penalty that keeps an RL-trained model close to its starting point is $$\KL(\pit\,\|\,\pi_{\text{ref}})$$, with the model first. [Forward versus reverse KL](forward-reverse-kl) explains why the order matters.
 
 ## KL between two models, token by token
 
-For two models on the same prompt, the KL between their distributions over whole responses splits over tokens, because log-probabilities do [equation (2) in the next-token model](next-token#eq:seq-prob).
+For two models on the same prompt, the KL between their distributions over whole responses splits into a sum over tokens, because the log-probability of a response does ([the sequence probability](next-token#eq:seq-prob)).
 
 By definition, a KL is an expectation under its first distribution:
 
@@ -72,4 +72,4 @@ $$
 \end{aligned}
 $$
 
-Each term is computable from two forward passes, one through each model, over a sampled response. A later chapter turns this into the estimators used in practice.
+Each term is computable from two forward passes, one through each model, over a sampled response. [Estimating the KL from samples](kl-estimators) turns this into the estimators used in practice.

@@ -1,7 +1,7 @@
 [
  {
   "number": 1,
-  "title": "Language Models as Policies",
+  "title": "Before You Start",
   "sections": [
    {
     "number": "0",
@@ -15,7 +15,7 @@
    },
    {
     "number": "0.2",
-    "title": "The next-token model: what πθ(aₜ | sₜ) means",
+    "title": "The next-token model",
     "slug": "next-token"
    },
    {
@@ -25,7 +25,7 @@
    },
    {
     "number": "0.4",
-    "title": "Cross-entropy, entropy and KL",
+    "title": "Entropy, cross-entropy, and KL",
     "slug": "entropy-kl"
    },
    {
@@ -40,11 +40,6 @@
    },
    {
     "number": "0.7",
-    "title": "Summary",
-    "slug": "basics-summary"
-   },
-   {
-    "number": "0.8",
     "title": "Notation",
     "slug": "notation"
    }
@@ -61,24 +56,418 @@
    },
    {
     "number": "1.1",
-    "title": "What post-training is for",
-    "slug": "goals"
-   },
-   {
-    "number": "1.2",
     "title": "Supervised fine-tuning (SFT)",
     "slug": "sft"
    },
    {
-    "number": "1.3",
-    "title": "Sampling responses for training",
-    "slug": "generation"
-   },
-   {
-    "number": "1.4",
+    "number": "1.2",
     "title": "Summary",
     "slug": "landscape-summary"
    }
   ]
+ },
+ {
+  "number": 3,
+  "title": "Learning from the Model's Own Samples",
+  "sections": [
+   {
+    "number": "2",
+    "title": "Introduction",
+    "slug": "samples"
+   },
+   {
+    "number": "2.1",
+    "title": "Sampling responses for training",
+    "slug": "generation"
+   },
+   {
+    "number": "2.2",
+    "title": "Rejection sampling and expert iteration",
+    "slug": "rejection-sampling"
+   },
+   {
+    "number": "2.3",
+    "title": "One prompt, random rewards: the bandit view",
+    "slug": "bandit"
+   },
+   {
+    "number": "2.4",
+    "title": "The policy gradient",
+    "slug": "policy-gradient"
+   },
+   {
+    "number": "2.5",
+    "title": "Baselines",
+    "slug": "pg-baselines"
+   },
+   {
+    "number": "2.6",
+    "title": "Rejection sampling is a policy gradient",
+    "slug": "rs-policy-gradient"
+   },
+   {
+    "number": "2.7",
+    "title": "Exploration: learning only from what you sample",
+    "slug": "exploration"
+   },
+   {
+    "number": "2.8",
+    "title": "Many prompts: contextual bandits",
+    "slug": "many-prompts"
+   },
+   {
+    "number": "2.9",
+    "title": "Summary",
+    "slug": "samples-summary"
+   }
+  ]
+ },
+ {
+  "title": "RL with a KL Penalty",
+  "sections": [
+   {
+    "number": "3",
+    "title": "Introduction",
+    "slug": "kl-rl"
+   },
+   {
+    "number": "3.1",
+    "title": "The KL-regularized objective",
+    "slug": "kl-objective"
+   },
+   {
+    "number": "3.2",
+    "title": "Forward versus reverse KL",
+    "slug": "forward-reverse-kl"
+   },
+   {
+    "number": "3.3",
+    "title": "Where the objective ends up",
+    "slug": "kl-optimum"
+   },
+   {
+    "number": "3.4",
+    "title": "Estimating the KL from samples",
+    "slug": "kl-estimators"
+   },
+   {
+    "number": "3.5",
+    "title": "The basic RL loop",
+    "slug": "basic-loop"
+   },
+   {
+    "number": "3.6",
+    "title": "Verifiable rewards",
+    "slug": "rlvr"
+   },
+   {
+    "number": "3.7",
+    "title": "GRPO: a baseline from a group of samples",
+    "slug": "grpo"
+   },
+   {
+    "number": "3.8",
+    "title": "Reasoning models and the limits of the loop",
+    "slug": "rlvr-limits"
+   },
+   {
+    "number": "3.9",
+    "title": "Summary",
+    "slug": "kl-rl-summary"
+   }
+  ],
+  "number": 4
+ },
+ {
+  "title": "Learning from Preferences, and Beyond",
+  "sections": [
+   {
+    "number": "4",
+    "title": "Introduction",
+    "slug": "preferences"
+   },
+   {
+    "number": "4.1",
+    "title": "RLHF: the pipeline",
+    "slug": "rlhf"
+   },
+   {
+    "number": "4.2",
+    "title": "The reward model",
+    "slug": "reward-model"
+   },
+   {
+    "number": "4.3",
+    "title": "RL against a learned reward",
+    "slug": "rlhf-hacking"
+   },
+   {
+    "number": "4.4",
+    "title": "The cost of RLHF: how many models",
+    "slug": "rlhf-cost"
+   },
+   {
+    "number": "4.5",
+    "title": "DPO: preferences without a reward model or RL",
+    "slug": "dpo"
+   },
+   {
+    "number": "4.6",
+    "title": "AI feedback: RLAIF and Constitutional AI",
+    "slug": "ai-feedback"
+   },
+   {
+    "number": "4.7",
+    "title": "Distillation: copying a strong model",
+    "slug": "distillation"
+   },
+   {
+    "number": "4.8",
+    "title": "Best-of-N: spending compute when answering",
+    "slug": "best-of-n"
+   },
+   {
+    "number": "4.9",
+    "title": "Putting it together",
+    "slug": "recipes"
+   },
+   {
+    "number": "4.10",
+    "title": "Summary",
+    "slug": "preferences-summary"
+   }
+  ],
+  "number": 5
+ },
+ {
+  "title": "From One Action to Many",
+  "sections": [
+   {
+    "number": "5",
+    "title": "Introduction",
+    "slug": "rl-basics"
+   },
+   {
+    "number": "5.1",
+    "title": "The loop and the Markov decision process",
+    "slug": "mdp"
+   },
+   {
+    "number": "5.2",
+    "title": "Reward, return and the RL problem",
+    "slug": "return"
+   },
+   {
+    "number": "5.3",
+    "title": "Value functions and advantages",
+    "slug": "values"
+   },
+   {
+    "number": "5.4",
+    "title": "The Bellman equation",
+    "slug": "bellman"
+   },
+   {
+    "number": "5.5",
+    "title": "Why not learn values and act greedily?",
+    "slug": "why-not-q"
+   },
+   {
+    "number": "5.6",
+    "title": "Summary",
+    "slug": "rl-basics-summary"
+   }
+  ],
+  "number": 6
+ },
+ {
+  "title": "Policy Gradients",
+  "sections": [
+   {
+    "number": "6",
+    "title": "Introduction",
+    "slug": "pg"
+   },
+   {
+    "number": "6.1",
+    "title": "The policy gradient for a trajectory",
+    "slug": "pg-derive"
+   },
+   {
+    "number": "6.2",
+    "title": "From the theorem to code",
+    "slug": "pg-implement"
+   },
+   {
+    "number": "6.3",
+    "title": "The score has mean zero at every state",
+    "slug": "pg-eglp"
+   },
+   {
+    "number": "6.4",
+    "title": "Reward-to-go",
+    "slug": "reward-to-go"
+   },
+   {
+    "number": "6.5",
+    "title": "Baselines that depend on the state",
+    "slug": "state-baselines"
+   },
+   {
+    "number": "6.6",
+    "title": "All weights aim at the advantage",
+    "slug": "advantage-forms"
+   },
+   {
+    "number": "6.7",
+    "title": "REINFORCE",
+    "slug": "reinforce"
+   },
+   {
+    "number": "6.8",
+    "title": "Tokens as actions",
+    "slug": "pg-llm"
+   },
+   {
+    "number": "6.9",
+    "title": "Summary",
+    "slug": "pg-summary"
+   }
+  ],
+  "number": 7
+ },
+ {
+  "title": "Actor–Critic and GAE",
+  "sections": [
+   {
+    "number": "7",
+    "title": "Introduction",
+    "slug": "ac"
+   },
+   {
+    "number": "7.1",
+    "title": "Training the critic",
+    "slug": "critic-targets"
+   },
+   {
+    "number": "7.2",
+    "title": "The actor–critic loop",
+    "slug": "a2c"
+   },
+   {
+    "number": "7.3",
+    "title": "Generalized advantage estimation",
+    "slug": "gae"
+   },
+   {
+    "number": "7.4",
+    "title": "The λ dial in practice",
+    "slug": "gae-experiment"
+   },
+   {
+    "number": "7.5",
+    "title": "Token-level GAE in PPO-RLHF",
+    "slug": "ac-llm"
+   },
+   {
+    "number": "7.6",
+    "title": "Summary",
+    "slug": "ac-summary"
+   }
+  ],
+  "number": 8
+ },
+ {
+  "title": "Trust Regions and PPO",
+  "sections": [
+   {
+    "number": "8",
+    "title": "Introduction",
+    "slug": "ppo"
+   },
+   {
+    "number": "8.1",
+    "title": "Why step size is the real problem",
+    "slug": "step-size"
+   },
+   {
+    "number": "8.2",
+    "title": "Natural gradient and TRPO",
+    "slug": "trpo"
+   },
+   {
+    "number": "8.3",
+    "title": "PPO: the clipped ratio",
+    "slug": "ppo-clip"
+   },
+   {
+    "number": "8.4",
+    "title": "Implementation details and diagnostics",
+    "slug": "ppo-details"
+   },
+   {
+    "number": "8.5",
+    "title": "What the clip buys",
+    "slug": "ppo-experiment"
+   },
+   {
+    "number": "8.6",
+    "title": "PPO-RLHF and GRPO",
+    "slug": "ppo-llm"
+   },
+   {
+    "number": "8.7",
+    "title": "Summary",
+    "slug": "ppo-summary"
+   }
+  ],
+  "number": 9
+ },
+ {
+  "title": "Off-Policy Corrections",
+  "sections": [
+   {
+    "number": "9",
+    "title": "Introduction",
+    "slug": "off-policy"
+   },
+   {
+    "number": "9.1",
+    "title": "Importance sampling for a whole response",
+    "slug": "is-revisited"
+   },
+   {
+    "number": "9.2",
+    "title": "Truncated importance weights",
+    "slug": "truncated-is"
+   },
+   {
+    "number": "9.3",
+    "title": "Asynchronous RL",
+    "slug": "async-rl"
+   },
+   {
+    "number": "9.4",
+    "title": "Better estimators from logged data",
+    "slug": "ope-estimators"
+   },
+   {
+    "number": "9.5",
+    "title": "Summary",
+    "slug": "off-policy-summary"
+   }
+  ],
+  "number": 10
+ },
+ {
+  "title": "Appendix",
+  "sections": [
+   {
+    "number": "A",
+    "title": "Classic bandit algorithms",
+    "slug": "bandits"
+   }
+  ],
+  "number": 11
  }
 ]

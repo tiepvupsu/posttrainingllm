@@ -6,9 +6,11 @@ slug: "next-token"
 permalink: "/next-token"
 ---
 
+Post-training changes the probabilities a model gives to its next token. This page names those probabilities, shows how they combine into the probability of a whole response, and how to compute it.
+
 ## Logits, softmax and the policy
 
-Suppose that the input to the model is prefix $$s_t$$: the prompt $$s_0$$ followed by the tokens $$a_0,\dots,a_{t-1}$$ generated so far. Its last layer outputs the *logits* vector $$z\in\mathbb R^{\vert \mathcal V\vert }$$, with each element being associated to a token in the vocabulary. The probabilities of each next token is determined by the softmax function:
+Suppose that the input to the model is the prefix $$s_t$$: the prompt $$s_0$$ followed by the tokens $$a_0,\dots,a_{t-1}$$ generated so far. Its last layer outputs the *logits* vector $$z\in\mathbb R^{\vert \mathcal V\vert }$$, with one element for each token in the vocabulary. The softmax function turns the logits into the probability of each next token:
 
 $$
 \pit(a\given s_t)=\frac{e^{z_a}}{\sum_{b\in\mathcal V}e^{z_b}},\qquad a\in\mathcal V, \label{eq:softmax}
@@ -24,7 +26,7 @@ In the language of *reinforcement learning* this is a *policy*: a rule that maps
 
 * The **transition** is trivial: writing $$a_t$$ makes the next state $$s_{t+1}=(s_t,a_t)$$.
 
-So $$\pit(a_t\given s_t)$$ reads “the probability that the model with weights $$\theta$$ writes token $$a_t$$ after the text $$s_t$$.” Post-training process will changes the model weight $$\theta$$, and with it these probabilities.
+So $$\pit(a_t\given s_t)$$ reads “the probability that the model with weights $$\theta$$ writes token $$a_t$$ after the text $$s_t$$.” Post-training changes the weights $$\theta$$, and with them these probabilities.
 
 ## The probability of a whole response
 
@@ -37,7 +39,7 @@ $$
 \end{aligned} \label{eq:seq-prob}
 $$
 
-The log form is the one used in practice to avoid underflow when multiplying multiple small numbers.
+In practice the log form is used: a product of many probabilities below one quickly underflows to zero in floating point, while a sum of their logs does not.
 
 <div class="example" markdown="1">
 
@@ -52,31 +54,46 @@ $$
 \end{aligned}
 $$
 
-The second step is where the answer is decided: the remaining $$0.4$$ after “`$`” goes to “`24`,” “`16`” and other tokens. The probability that the model answers $25 at all is the total probability of *every* token sequence that gives that answer; this one is the most likely of them. For demonstration purpose, from [Post-Training and Supervised Fine-Tuning](landscape#ch:landscape) on, the running example groups all responses into three answers, A ($25, correct), B ($24) and C ($16), and starts with the model at $$\pit=(0.5,0.3,0.2)$$ probabilities over them.
+The second step is where the answer is decided: the remaining $$0.4$$ after “`$`” goes to “`24`,” “`16`” and other tokens. The probability that the model answers $25 at all is the total probability of *every* token sequence that gives that answer; this one is the most likely of them.
+
+</div>
+<div class="example" id="running-example" markdown="1">
+
+**Example: the running example**
+
+The rest of this site uses the discount prompt as its *running example*. To keep the numbers small, it groups every response into one of three answers:
+
+-   **A**: “$25, since $$20/0.8=25$$.” Correct.
+
+-   **B**: “$24. Add 20% back: $$20\times1.2=24$$.” Wrong, but confident and plausible.
+
+-   **C**: “$16, since $$20\times0.8=16$$.” Wrong.
+
+A policy is then just three probabilities that sum to $$1$$, written as a vector $$\big(\pit(A),\pit(B),\pit(C)\big)$$. Our model gives $$(0.5,0.3,0.2)$$: asked this question many times, it answers A half the time, B $$30\%$$ of the time and C $$20\%$$ of the time, so its accuracy is $$0.5$$. Each answer’s probability is the total of [the sequence probability](#eq:seq-prob) over all the ways of writing it, so this is still the real model’s distribution, only with billions of sequences grouped into three buckets. Every formula on this site (cross-entropy, KL, the policy gradient, DPO) applies to it as it does to the full model, and each computation fits on one line.
 
 </div>
 
 ## Estimate response log-probability from one forward pass
 
-Computing [](#eq:seq-prob) for a response requires only one forward pass over a batch.
+Computing [](#eq:seq-prob) for a response that already exists takes only one forward pass, although the response was written one token at a time. All its tokens are known, and the causal mask of a transformer lets each position see only the tokens before it, so a single pass over prompt and response gives the next-token distribution at every position at once. Scoring known tokens this way is called *teacher forcing*.
 
 ```python
-# P: prompt length, R: response length, T = P + R, V: vocabulary size
+# P: prompt length, T: response length, N = P + T, V: vocabulary size
 def compute_response_logp(model, prompt_ids, response_ids):
-    ids = torch.cat([prompt_ids, response_ids])      # (T,)
+    ids = torch.cat([prompt_ids, response_ids])      # (N,)
 
-    batch = ids.unsqueeze(0)                         # (1, T)  batch of one
-    logits = model(batch).logits                     # (1, T, V)
-    logits = logits[0, :-1]                          # (T-1, V)
-    targets = ids[1:]                                # (T-1,)  logits[t] predicts targets[t]
+    batch = ids.unsqueeze(0)                         # (1, N)  batch of one
+    logits = model(batch).logits                     # (1, N, V)
+    logits = logits[0, :-1]                          # (N-1, V)
+    targets = ids[1:]                                # (N-1,)  logits[t] predicts targets[t]
 
-    logp = logits.log_softmax(dim=-1)                # (T-1, V)
-    positions = torch.arange(len(targets))           # (T-1,)
-    tok_logp = logp[positions, targets]              # (T-1,)  log-prob of each actual token
+    logp = logits.log_softmax(dim=-1)                # (N-1, V)
+    positions = torch.arange(len(targets))           # (N-1,)
+    tok_logp = logp[positions, targets]              # (N-1,)  log-prob of each actual token
 
-    mask = torch.zeros_like(tok_logp)                # (T-1,)
-    mask[len(prompt_ids) - 1:] = 1                   # 1 on the R response tokens
+    mask = torch.zeros_like(tok_logp)                # (N-1,)
+    mask[len(prompt_ids) - 1:] = 1                   # 1 on the T response tokens
     return (tok_logp * mask).sum()                   # scalar, eq. (seq-prob)
 ```
 
-The *mask* keeps only the response tokens: the prompt was given, not written by the model, so its tokens are not actions. The same mask appears in every loss on this site, from supervised fine-tuning ([Supervised fine-tuning (SFT)](sft#sec:sft)) to more advanced methods later. Note the shift by one: the logits at position $$t$$ predict token $$t+1$$, a frequent source of off-by-one bugs.
+The *mask* keeps only the response tokens: the prompt was given, not written by the model, so its tokens are not actions. The same mask appears in every loss on this site, from [supervised fine-tuning](sft) to the RL methods of later chapters. Note the shift by one: the logits at position $$t$$ predict token $$t+1$$, a frequent source of off-by-one bugs.

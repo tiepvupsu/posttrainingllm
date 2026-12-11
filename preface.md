@@ -7,6 +7,14 @@ slug: "preface"
 permalink: "/"
 ---
 
+<div class="pitfall" markdown="1">
+
+**Work in progress**
+
+This book is still being written, and for now it is mainly for my own learning. Chapters are first drafts: expect rough edges, gaps and mistakes, and pages that change without notice.
+
+</div>
+
 Ten years ago, deep learning was still a green field. I was wrapping up my PhD and starting to look for a job, so I decided to review my machine learning knowledge and dig deeper into the intuition behind each algorithm. I found that the best way to learn something was to write it up and share it. At the time, machine learning was still new to most engineers and students in Vietnam, so I wrote in Vietnamese, for friends and students who lacked a reliable source to learn from.
 
 My style was simple: build up from simple algorithms to more complex ones. For each algorithm I started from a problem and connected it to what I had already written. I explained how a new technique could do better and the intuition behind it, then proved it mathematically, and finally showed a working example with code.
@@ -26,6 +34,6 @@ This time I am writing in English, for three reasons. Vietnamese students and en
 So this site is the old habit again: learning a field by writing it up and sharing it. Its main purpose is simple, to share what I have learned. It follows the same style as the blog: each method starts from a problem, connects to what came before, explains the intuition behind the fix, proves it, and ends with code you can run.
 
 ## How to read this site
-Part I follows a single prompt through every major post-training method and can be read on its own; the later parts, still being written, go deeper and closer to production. [Language Models as Policies](intro) collects the background the chapters rely on.
+Part I follows a single prompt through every major post-training method and can be read on its own; the later parts, still first drafts, go deeper and closer to production. [Before You Start](intro) covers the basics that every later page builds on: tokens, sampling, cross-entropy and KL, and estimates from samples. Even if they are familiar, it is worth skimming it first for the notation and the running example.
 
 *Tiep Vu*

@@ -3,7 +3,7 @@
 # main site's repo already uses the custom domain machinelearningcoban.com, GitHub serves it
 # at machinelearningcoban.com/posttrainingllm automatically. Only the domain is shared.
 title: "Post-Training LLMs from First Principles"
-subtitle: ""
+subtitle: "Work in progress · mainly for personal use"
 # PDF download links (top bar and home page). Off until a PDF is built from these pages.
 show_pdf: false
 author: ""

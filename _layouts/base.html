@@ -110,6 +110,7 @@
     }
     function mark(s,re){return s.split(re).map(function(p,i){return i%2?'<mark>'+esc(p)+'</mark>':esc(p)}).join('')}
     function filterToc(q){
+      var nav=document.querySelector('.toc'); if(nav) nav.classList.toggle('filtering',!!q);
       document.querySelectorAll('.toc .chapter').forEach(function(ch){
         var any=false, capHit=ch.querySelector('.caption').textContent.toLowerCase().indexOf(q)>=0;
         ch.querySelectorAll('.sections > li').forEach(function(li){

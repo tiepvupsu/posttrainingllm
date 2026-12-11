@@ -22,7 +22,7 @@ The model predicts one token at a time, so it writes by repeating one step. Give
 
 3.  Append the token to the text and go back to step 1.
 
-The loop stops when the model samples a special *end-of-sequence* (eos) token, which means "the text ends here", or when the text reaches a length limit. Everything a language model writes comes out of this loop. Post-training never changes the loop; it changes the probabilities the loop samples from. How step 2 draws the token, and the settings that control it, are covered in [Sampling a response](sampling).
+The loop stops when the model samples a special *end-of-sequence* (eos) token, which means "the text ends here", or when the text reaches a length limit. Everything a language model writes comes out of this loop. Post-training never changes the loop; it changes the probabilities the loop samples from. [Sampling a response](sampling) goes through this loop in more detail, with the settings that control how each token is drawn.
 
 ## What a pretrained model does not do
 

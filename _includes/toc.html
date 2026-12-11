@@ -14,7 +14,7 @@
   {%- for ch in toc -%}
   {%- if ch.sections.size > 0 %}
   <div class="chapter">
-    <p class="caption">{{ ch.title }}</p>
+    <p class="caption"><button type="button" class="ch-toggle" aria-expanded="true">{{ ch.title }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></p>
     <ul class="sections">
     {%- for s in ch.sections -%}
       <li{% if s.slug == page.slug %} class="active" aria-current="page"{% endif %}>
@@ -26,3 +26,21 @@
   {%- endif -%}
   {%- endfor %}
 </nav>
+<script>
+/* Fold a chapter's sections by tapping its title. Folded chapters are remembered in
+   localStorage; the chapter holding the current page always starts unfolded. */
+(function(){
+  var key='ptl-toc-folded', folded={};
+  try{folded=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+  function save(){try{localStorage.setItem(key,JSON.stringify(folded))}catch(e){}}
+  document.querySelectorAll('.toc .chapter').forEach(function(ch){
+    var b=ch.querySelector('.ch-toggle'), name=b.textContent.trim();
+    function set(f){ch.classList.toggle('folded',f);b.setAttribute('aria-expanded',f?'false':'true')}
+    set(!!folded[name]&&!ch.querySelector('li.active'));
+    b.addEventListener('click',function(){
+      var f=!ch.classList.contains('folded'); set(f);
+      if(f) folded[name]=1; else delete folded[name]; save();
+    });
+  });
+})();
+</script>
