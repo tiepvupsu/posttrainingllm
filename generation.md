@@ -26,7 +26,7 @@ Generation stops at a maximum length, so some responses are cut off before the e
 
 The same issue appears in SFT: an example truncated to fit the context window has lost its end token, and a model trained on many such examples learns not to stop.
 
-With these rules in place, the model can attempt a task many times and learn from its own attempts. [Rejection sampling](rejection-sampling) is the simplest way to do it.
+With these rules in place, the model can attempt a task many times and learn from its own attempts, starting with [rejection sampling](rejection-sampling).
 
 ## References
 

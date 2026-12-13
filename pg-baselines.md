@@ -6,7 +6,7 @@ slug: "pg-baselines"
 permalink: "/pg-baselines"
 ---
 
-[REINFORCE](policy-gradient#reinforce) weights each sampled response by its reward. Its estimate is right on average but noisy, and when all rewards are positive it pushes up every answer it samples. This page shows that subtracting a constant, a *baseline*, from the reward fixes both problems at no cost in bias.
+A *baseline* is a constant subtracted from the reward. This page shows that it fixes both limits of [REINFORCE](policy-gradient#reinforce), the noise and the push on every sampled answer when all rewards are positive, at no cost in bias.
 
 ## Baselines are free in expectation
 
@@ -23,16 +23,14 @@ For any distribution $$p_\theta$$, $$\E_{z\sim p_\theta}[\grad\log p_\theta(z)]=
 
 **Step by step: why the score averages to zero**
 
-1. **Write the average as a sum.** $$\E[\grad\log p_\theta(z)]=\sum_zp_\theta(z)\,\grad\log p_\theta(z)$$.
-2. **Use $$\grad\log p=\grad p/p$$.** Each term is $$p_\theta(z)\cdot\grad p_\theta(z)/p_\theta(z)=\grad p_\theta(z)$$.
-3. **Swap sum and gradient.** $$\sum_z\grad p_\theta(z)=\grad\sum_zp_\theta(z)=\grad1=0$$: the probabilities always add up to one, whatever $$\theta$$ is.
-4. **Apply it to the baseline term.** $$\E[(R-b)\grad\log p_\theta]=\E[R\grad\log p_\theta]-b\cdot0$$.
+1. **Use the [log-derivative trick](policy-gradient#lem:score) with $$f(z)=1$$.** It gives $$\E_{z\sim p_\theta}[\grad\log p_\theta(z)]=\grad\,\E_{z\sim p_\theta}[1]=\grad1=0$$: the probabilities always add up to one, whatever $$\theta$$ is.
+2. **Apply it to the baseline term.** $$\E[(R-b)\grad\log p_\theta]=\E[R\grad\log p_\theta]-b\cdot0$$.
 
 </div>
 
 Check it on the SFT policy with the [softmax scores](policy-gradient#eq:softmax-score): $$0.5(0.5,-0.3,-0.2)+0.3(-0.5,0.7,-0.2)+0.2(-0.5,-0.3,0.8)=(0,0,0)$$.
 
-A good choice is the average reward, $$b\approx J$$. Then above-average responses get a positive weight and below-average ones a *negative* weight. With the answer key and $$b=0.5$$, sampling A gives $$0.5\cdot(0.5,-0.3,-0.2)=(0.25,-0.15,-0.10)$$, and sampling B gives $$-0.5\cdot(e_B-\pit)=(0.25,-0.35,0.10)$$: the wrong answer B is now pushed down directly. The update rule becomes
+A good choice is the average reward, $$b\approx J$$. Then above-average responses get a positive weight and below-average ones a *negative* weight, so a sampled wrong answer is now pushed down directly instead of ignored. The update rule becomes
 
 $$
 \theta\gets\theta+\eta\,(r-b)\,(e_a-\pit), \label{eq:gradient-bandit}
@@ -46,7 +44,7 @@ with step size $$\eta$$. On a bandit this is called the *gradient bandit algorit
 
 **Example: three baselines on the running example**
 
-Each sampled answer gives one gradient estimate $$(R-b)(e_a-\pit)$$, with $$R=(1,0,0)$$ and $$\pit=(0.5,0.3,0.2)$$. With $$b=0$$ the estimate is $$(0.5,-0.3,-0.2)$$ when A is sampled and $$(0,0,0)$$ otherwise. With $$b=0.5$$ it is $$(0.25,-0.15,-0.10)$$ for A, $$(0.25,-0.35,0.10)$$ for B and $$(0.25,0.15,-0.40)$$ for C. All choices average to the true gradient $$(0.25,-0.15,-0.10)$$. They differ in how far single estimates scatter, measured by the *total variance* (the sum of the variances of the three components):
+Each sampled answer gives one gradient estimate $$(R-b)(e_a-\pit)$$, with $$R=(1,0,0)$$ and $$\pit=(0.5,0.3,0.2)$$. With $$b=0$$ the estimate is $$(0.5,-0.3,-0.2)$$ when A is sampled and $$(0,0,0)$$ otherwise. With $$b=0.5$$ it is $$(0.25,-0.15,-0.10)$$ for A, $$(0.25,-0.35,0.10)$$ for B and $$(0.25,0.15,-0.40)$$ for C, so a sampled B or C now lowers its own logit. All choices average to the true gradient $$(0.25,-0.15,-0.10)$$. They differ in how far single estimates scatter, measured by the *total variance* (the sum of the variances of the three components):
 
 | baseline    | total variance | note |
 |:------------|:--------------:|:-----|

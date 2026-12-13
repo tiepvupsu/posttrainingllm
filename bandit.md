@@ -6,7 +6,7 @@ slug: "bandit"
 permalink: "/bandit"
 ---
 
-[Rejection sampling](rejection-sampling) learns from the model's own attempts, scored by a checker. Before asking what that loop optimizes, we state its setting precisely, and allow the score of an answer to be random.
+On each prompt, [rejection sampling](rejection-sampling) has the model write answers and a checker score them. This page states that setting precisely, for a single prompt, and lets the score be random.
 
 ## The setting
 
@@ -101,4 +101,4 @@ One prompt with a random reward per answer is a bandit: the learner sees the rew
 
 </div>
 
-Classic bandit algorithms keep one average per arm and decide from those averages which arm to try next; [Classic bandit algorithms](bandits) collects them. The method that matters for language models keeps no averages at all: it adjusts the model's probabilities directly, using only the samples it draws. That is the next page.
+Classic bandit algorithms keep one average per arm and use the averages to decide which arm to try next; [the appendix](bandits) collects them. The method that matters for language models keeps no averages at all: it adjusts the model's probabilities directly, using only the samples it draws. That is the next page.

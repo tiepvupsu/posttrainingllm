@@ -6,7 +6,7 @@ slug: "many-prompts"
 permalink: "/many-prompts"
 ---
 
-So far there was [one prompt](bandit). A training set has many, and both the best answer and the right [baseline](pg-baselines) depend on the prompt. This page adds the prompt to the setting, and shows how data sampled from one policy can evaluate another.
+So far the setting had [one prompt](bandit). A training set has many, and both the best answer and the right [baseline](pg-baselines) depend on the prompt. This page adds the prompt to the setting, and shows how data sampled from one policy can evaluate another.
 
 ## The contextual bandit
 

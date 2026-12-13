@@ -6,7 +6,7 @@ slug: "exploration"
 permalink: "/exploration"
 ---
 
-The [policy gradient](policy-gradient) learns only from the answers it samples. This page asks how well that explores, compared with methods that keep a running average per answer, and why the policy gradient is still the method that carries over to language models.
+This page races [the policy gradient](policy-gradient) against methods that keep a running average per answer, and explains why the policy gradient is still the method that carries over to language models.
 
 ## The race
 
@@ -40,7 +40,7 @@ The simplest fix, *$$\varepsilon$$-greedy*, shows a uniformly random answer with
 
 **LLM link: greedy decoding is the greedy bandit**
 
-Sampling a language model at temperature $$0$$ is the greedy strategy: always the most likely answer. [Sampling responses for training](generation) explained why RL cannot learn from it: every sample is the same, so there is nothing to compare. Sampling at temperature $$1$$ is the language-model version of exploration. Unlike $$\varepsilon$$-greedy, it explores in proportion to the model's own probabilities, so an answer the model considers very unlikely is almost never tried.
+Sampling a language model at temperature $$0$$ is the greedy strategy: always the most likely answer, so every sample is the same and there is nothing to learn from ([Sampling responses for training](generation)). Sampling at temperature $$1$$ is the language-model version of exploration. Unlike $$\varepsilon$$-greedy, it explores in proportion to the model's own probabilities, so an answer the model considers very unlikely is almost never tried.
 
 </div>
 
@@ -51,7 +51,7 @@ Two classic methods explore where the evidence is thin, using the number of show
 -   **UCB** (upper confidence bound) adds an optimism bonus to each average, large for answers shown rarely, and shows the answer with the highest sum. A rarely shown answer gets the benefit of the doubt until its average is trustworthy.
 -   **Thompson sampling** keeps a probability distribution of belief over each answer's rate, draws one plausible rate per answer, and shows the answer whose draw is highest. An answer is shown as often as it is believed to be the best, and the beliefs narrow as evidence comes in.
 
-Both have regret that grows only logarithmically with the number of rounds, which is the best possible; [Classic bandit algorithms](bandits) gives the formulas and the proofs. On the running example, Thompson sampling wins.
+Both have regret that grows only logarithmically with the number of rounds, which is the best possible; [Classic bandit algorithms](bandits) gives the formulas and the proofs. On the running example, Thompson sampling wins. UCB1 trails $$\varepsilon$$-greedy here because its bonus keeps re-testing B and C, which pays off only over longer runs.
 
 ## Why the policy gradient carries over
 
@@ -61,7 +61,7 @@ Why build everything on a method that came second? Because the race is run on th
 -   **Weights generalize.** The policy gradient keeps no per-answer statistics: what it learns is stored in the model's weights, so a better answer to one prompt also shifts the answers to similar prompts.
 -   **The start is already good.** The pretrained and SFT model is a reasonable policy; the gradient bandit's strong second place owes much to starting from the SFT policy, which already favors A.
 
-The cost is the one the table shows: the policy gradient explores only as much as its own randomness allows. Thompson sampling's beliefs narrow only as evidence comes in; a softmax policy has no notion of evidence, and once it has sharpened it rarely tries anything else, right or wrong. That is why RL for language models watches the policy's [entropy](entropy-kl#definitions) closely: a model whose entropy has collapsed has stopped discovering better answers.
+The cost is the one the table shows: the policy gradient explores only as much as its own randomness allows. Unlike Thompson sampling's beliefs, a softmax policy has no notion of evidence: once it has sharpened, it rarely tries anything else, right or wrong. That is why RL for language models watches the policy's [entropy](entropy-kl#definitions) closely: a model whose entropy has collapsed has stopped discovering better answers.
 
 <div class="keyidea" markdown="1">
 
@@ -73,4 +73,4 @@ Per-answer averages explore well but need repeated answers, which language model
 
 **The vanilla method.** Explore by sampling at temperature $$1$$ from the current policy, and monitor its entropy.
 
-**Its limits.** Nothing directs exploration toward informative answers; a sharp policy stops exploring. So far there was also only one prompt. The next page adds many.
+**Its limits.** Nothing directs exploration toward informative answers; a sharp policy stops exploring.

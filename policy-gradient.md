@@ -6,7 +6,7 @@ slug: "policy-gradient"
 permalink: "/policy-gradient"
 ---
 
-[One prompt with random rewards is a bandit](bandit), and rejection sampling trains on the model's own successful answers to it. This page introduces the tool that explains what that loop optimizes, and that every later method builds on: the *policy gradient*, which adjusts the model's probabilities directly from its own samples.
+The *policy gradient* is the tool that explains what [rejection sampling](rejection-sampling) optimizes, and that every later method builds on. This page derives it for [one prompt with random rewards](bandit).
 
 ## The goal
 
@@ -70,7 +70,7 @@ where $$e_a$$ is the one-hot vector of $$a$$, for example $$e_A=(1,0,0)$$.
 
 1. **Take the log.** $$\log\pit(a)=\theta_a-\log\sum_be^{\theta_b}$$.
 2. **Differentiate with respect to one logit $$\theta_k$$.** The first term has derivative $$1$$ if $$a=k$$ and $$0$$ otherwise, which is $$(e_a)_k$$. By the chain rule, the second has derivative $$e^{\theta_k}/\sum_be^{\theta_b}=\pit(k)$$. So $$\partial\log\pit(a)/\partial\theta_k=(e_a)_k-\pit(k)$$.
-3. **Compare with SFT.** The SFT gradient on the logits is $$\pit-e_a$$ ([the gradient of SFT](sft#eq:ce-grad), "prediction minus target"). The score is the same vector with the opposite sign, because SFT *decreases* $$-\log\pit(a)$$ while here we *increase* $$\log\pit(a)$$.
+3. **Compare with SFT.** The SFT gradient on the logits is $$\pit-e_a$$ ([the gradient of SFT](sft#eq:ce-grad), "prediction minus target"), the same vector with the opposite sign.
 
 </div>
 

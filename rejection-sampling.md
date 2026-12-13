@@ -26,7 +26,7 @@ The idea appears under many names. *Best-of-$$N$$ fine-tuning* keeps the best sa
 
 **Example: one round on the running example**
 
-The SFT model answers the discount prompt correctly half the time: $$\pit=(0.5,0.3,0.2)$$ for A, B, C. We sample $$8$$ answers and get about $$4$$ A's, $$2$$ B's and $$2$$ C's. The answer key keeps the A's. SFT on those raises $$\pit(A)$$, say to $$0.6$$, so the next round yields about $$5$$ correct answers out of $$8$$. Each round's training data is better than the last, because it is drawn from a better model and filtered by the same checker. Nothing caps this at the demonstrators' accuracy.
+The SFT model answers the discount prompt correctly half the time: $$\pit=(0.5,0.3,0.2)$$ for A, B, C. We sample $$8$$ answers and get about $$4$$ A's, $$2$$ B's and $$2$$ C's. The answer key keeps the A's. SFT on those raises $$\pit(A)$$, say to $$0.6$$, so the next round yields about $$5$$ correct answers out of $$8$$.
 
 </div>
 
@@ -42,7 +42,7 @@ Each round, the expert starts from a stronger apprentice, so it finds even bette
 
 ## Why it beats SFT
 
--   **The data can be better than any demonstration.** SFT copies a fixed set of responses. Here the checker decides what counts as good, so the training set improves as the model improves. A checker can recognize a correct answer even when nobody wrote it out. In [the toy experiment on the SFT page](sft#fig:landscape-toy), SFT stops at the demonstrators' $$56\%$$, while this loop reaches $$90\%$$.
+-   **The data can be better than any demonstration.** SFT copies a fixed set of responses. Here the checker decides what counts as good, so the training set improves as the model improves. In [the toy experiment on the SFT page](sft#fig:landscape-toy), SFT stops at the demonstrators' $$56\%$$, while this loop reaches $$90\%$$.
 
 -   **The data comes from the model itself.** The model practices on the responses it actually produces, including the prefixes it will actually be in at test time. That removes the train–test mismatch behind [exposure bias](sft#exposure-bias).
 
@@ -50,7 +50,7 @@ Each round, the expert starts from a stronger apprentice, so it finds even bette
 
 -   **How many samples.** $$N$$ between $$4$$ and $$64$$ is typical. A prompt with pass rate $$p$$ yields at least one success with probability $$1-(1-p)^N$$, so larger $$N$$ helps on hard prompts, at a proportional cost in generation.
 
--   **Temperature.** Samples must differ to be worth checking, so they are drawn at temperature $$1$$ ([Sampling responses for training](generation)). Near-greedy samples are near-copies.
+-   **Temperature.** $$1$$ ([Sampling responses for training](generation)); near-greedy samples are near-copies, not worth checking.
 
 -   **Which samples to keep.** With a pass/fail checker, keep every passing sample, or at most a few per prompt so that easy prompts do not flood the dataset. With a graded score, keep the best sample per prompt.
 
@@ -68,7 +68,7 @@ Rejection sampling is SFT on the model's own responses that pass a checker. The 
 
 **The vanilla method.** Sample $$N$$ responses per prompt at temperature $$1$$, keep those that pass, fine-tune on them with the SFT loss, repeat.
 
-**Its limits.** It throws away every failed sample, learns nothing from a prompt where all samples fail, and is only as good as its checker. To see exactly what it optimizes, and what it misses, we need a tool from reinforcement learning: the policy gradient. The next page first states the setting precisely.
+**Its limits.** It throws away every failed sample, learns nothing from a prompt where all samples fail, and is only as good as its checker. A tool from reinforcement learning, [the policy gradient](policy-gradient), will show exactly what it optimizes and what it misses.
 
 ## References
 

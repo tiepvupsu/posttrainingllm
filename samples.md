@@ -10,7 +10,7 @@ SFT can only copy its demonstrations ([What SFT learns](sft#what-sft-learns-the-
 
 **The story of this chapter.**
 
-1.  **[Sampling responses for training](generation).** Every method in this chapter learns from responses the model writes itself. Training needs them drawn at temperature $$1$$, from the same distribution the loss uses, and needs a rule for responses cut off at the length limit.
+1.  **[Sampling responses for training](generation).** The samples must come from the distribution the loss uses, so they are drawn at temperature $$1$$, and responses cut off at the length limit need a rule.
 
 2.  **[Rejection sampling](rejection-sampling).** Add a checker, such as an answer key or unit tests. The model attempts each prompt several times and is fine-tuned on the attempts that pass. It is SFT on the model's own successes, and it can beat the demonstrations.
 
@@ -28,4 +28,4 @@ SFT can only copy its demonstrations ([What SFT learns](sft#what-sft-learns-the-
 
 The chapter ends with a working policy gradient for language models, but with no safeguard against moving the model too far. The next chapter adds one.
 
-**The running example.** The [discount prompt](next-token#running-example): "A shirt costs $20 after a 20% discount. What was the original price?" with answers A ($25, correct), B ($24, confident but wrong) and C ($16, wrong). The SFT model gives them probabilities $$(0.5,0.3,0.2)$$.
+**The running example.** The [discount prompt](next-token#running-example) with answers A (correct), B and C, starting from the SFT model's probabilities $$(0.5,0.3,0.2)$$. The answer key's reward is $$R=(1,0,0)$$; from [the bandit page](bandit#the-setting) on, users' thumbs-up give a noisier one, with rates $$\mu=(0.7,0.5,0.2)$$.
