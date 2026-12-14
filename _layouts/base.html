@@ -162,14 +162,17 @@
   })();
   (function(){
     /* Arriving from a search result (?hl=words): highlight the words in the text, outside
-       math, and scroll to the first one after the linked heading. */
+       math, and scroll to the first one after the linked heading. Runs only once the math is
+       typeset: before that the TeX is plain text, and a <mark> inside it breaks the equation. */
     var q=new URLSearchParams(location.search).get('hl'), art=document.querySelector('article');
     if(!q||!art) return;
+    if(window.ptlMathReady) highlightHits(); else document.addEventListener('ptl:math',highlightHits,{once:true});
+    function highlightHits(){
     var words=q.toLowerCase().split(/\s+/).filter(function(w){return w.length>1}); if(!words.length) return;
     var src=words.map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|');
     var test=new RegExp(src,'i'), split=new RegExp('('+src+')','gi'), nodes=[];
     var tw=document.createTreeWalker(art,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
-      if(n.parentElement.closest('.math,.katex,script,style,mark')) return NodeFilter.FILTER_REJECT;
+      if(n.parentElement.closest('.math,.katex,mjx-container,script,style,mark')) return NodeFilter.FILTER_REJECT;
       return test.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
     while(tw.nextNode()) nodes.push(tw.currentNode);
     nodes.forEach(function(n){
@@ -184,7 +187,9 @@
     var marks=[].slice.call(document.querySelectorAll('mark.search-hit')); if(!marks.length) return;
     var t=location.hash?document.getElementById(decodeURIComponent(location.hash.slice(1))):null;
     var first=marks.filter(function(m){return !t||(t.compareDocumentPosition(m)&Node.DOCUMENT_POSITION_FOLLOWING)})[0]||marks[0];
-    window.addEventListener('load',function(){setTimeout(function(){first.scrollIntoView({block:'center'})},300)});
+    var go=function(){setTimeout(function(){first.scrollIntoView({block:'center'})},300)};
+    if(document.readyState==='complete') go(); else window.addEventListener('load',go);
+    }
   })();
   </script>
 </body>
