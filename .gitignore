@@ -3,3 +3,4 @@ _site/
 .sass-cache/
 .tmp/
 .serve.log
+.DS_Store
