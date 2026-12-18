@@ -469,5 +469,61 @@
    }
   ],
   "number": 11
+ },
+ {
+  "title": "The Short Companion",
+  "sections": [
+   {
+    "number": "C",
+    "title": "How to use the companion",
+    "slug": "companion"
+   },
+   {
+    "number": "C.1",
+    "title": "The five ideas behind every method",
+    "slug": "companion-ideas"
+   },
+   {
+    "number": "C.2",
+    "title": "SFT and rejection sampling",
+    "slug": "companion-sft"
+   },
+   {
+    "number": "C.3",
+    "title": "The policy gradient and the KL loop",
+    "slug": "companion-pg"
+   },
+   {
+    "number": "C.4",
+    "title": "GRPO and its relatives",
+    "slug": "companion-grpo"
+   },
+   {
+    "number": "C.5",
+    "title": "PPO with a critic",
+    "slug": "companion-ppo"
+   },
+   {
+    "number": "C.6",
+    "title": "RLHF: a reward model from comparisons",
+    "slug": "companion-rlhf"
+   },
+   {
+    "number": "C.7",
+    "title": "DPO and its relatives",
+    "slug": "companion-dpo"
+   },
+   {
+    "number": "C.8",
+    "title": "AI feedback, distillation and best-of-N",
+    "slug": "companion-other"
+   },
+   {
+    "number": "C.9",
+    "title": "Side by side",
+    "slug": "companion-compare"
+   }
+  ],
+  "number": 12
  }
 ]
