@@ -1,0 +1,13 @@
+_site/
+.jekyll-cache/
+.sass-cache/
+.tmp/
+.serve.log
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+notebooks/.venv/
+notebooks/checkpoints/
+notebooks/data/
+_live/
+.venv/

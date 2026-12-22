@@ -1,0 +1,23 @@
+{%- comment -%}
+  Page views with GoatCounter (no cookies, no personal data). On when site.goatcounter is set and the
+  build is a production build (GitHub Pages), so local previews are never counted.
+  count.js records the visit; the JSON counter fills in "N views" at the bottom of the page.
+  The counter needs "Allow adding visitor counts on your website" in the GoatCounter site settings;
+  until then the line stays hidden.
+{%- endcomment -%}
+{%- if site.goatcounter and site.goatcounter != "" and jekyll.environment == "production" -%}
+{%- assign t = site.ui[page.lang] | default: site.ui.en -%}
+<p class="views" id="views" hidden></p>
+<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function () {
+  var el = document.getElementById("views");
+  var url = "https://{{ site.goatcounter }}.goatcounter.com/counter/" + encodeURIComponent(location.pathname) + ".json";
+  fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d || !d.count) return;
+    el.textContent = d.count + " {{ t.views | default: 'views' }}";
+    el.hidden = false;
+  }).catch(function () {});
+})();
+</script>
+{%- endif -%}
