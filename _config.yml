@@ -4,8 +4,8 @@ title: "Post-Training LLMs from First Principles"
 subtitle: "Work in progress · mainly for personal use"
 # PDF download links (top bar and home page). Off until a PDF is built from these pages.
 show_pdf: false
-# publish.py sets this to true on `main`, where only the published chapters are present.
-live: false
+# publish.py sets this to true on `main` when some chapters are left out: the site then says more are on the way.
+more_coming: false
 author: ""
 url: "https://machinelearningcoban.com"
 baseurl: "/posttrainingllm"

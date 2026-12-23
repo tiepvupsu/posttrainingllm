@@ -1,7 +1,7 @@
 # Post-Training LLMs from First Principles: draft
 
 This branch, `staging`, is the full draft of the website served at machinelearningcoban.com/posttrainingllm. The live site is the
-`main` branch, which holds only the chapters that have been proofread and is written by [`publish.py`](publish.py).
+`main` branch, which holds the chapters marked as published and is written by [`publish.py`](publish.py).
 
 Each page is a Markdown file in this folder: edit it directly, commit and push to `staging`. [WRITING.md](WRITING.md) lists the
 conventions for math, boxes, equations and figures, and how a chapter goes live.

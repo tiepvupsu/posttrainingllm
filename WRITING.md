@@ -109,12 +109,13 @@ If you renumber exercises in a notebook, update the numbers on the pages (`grep 
 ## Draft and live site
 
 - `staging` holds everything and is where every edit goes. `main` is the live site; `publish.py` writes it.
-- A chapter goes live when its entry in `_data/toc/en.yml` says `"published": true`. Its `"notebooks"` go with it.
-- Unpublished chapters are not on the live site at all: not in the sidebar, the contents, search or Previous/Next.
+- Pushing `staging` does not change the live site: run the commands below to update it.
+- A chapter is on the live site when its entry in `_data/toc/en.yml` says `"published": true` (since December 2026, all of them do). Its `"notebooks"` go with it.
+- Chapters marked `false` are not on the live site at all: not in the sidebar, the contents, search or Previous/Next.
 
 ```
 python3 publish.py --preview             # builds the live version in _live/, prints how to serve it
-python3 publish.py "Publish SFT chapter" # commits it to the local main branch
+python3 publish.py "Update the site" # commits it to the local main branch
 git push origin main                     # updates the live site
 ```
 

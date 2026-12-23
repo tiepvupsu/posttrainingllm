@@ -51,7 +51,7 @@
   "number": 2,
   "part": "Part I: Post-training methods",
   "title": "Supervised Fine-Tuning and Rejection Sampling",
-  "published": false,
+  "published": true,
   "notebooks": [
    "sft",
    "rejection_sampling"
@@ -88,7 +88,7 @@
   "number": 3,
   "part": "Part I: Post-training methods",
   "title": "The Policy Gradient",
-  "published": false,
+  "published": true,
   "notebooks": [
    "policy_gradient"
   ],
@@ -134,7 +134,7 @@
   "number": 4,
   "part": "Part I: Post-training methods",
   "title": "Staying Close to the Starting Model",
-  "published": false,
+  "published": true,
   "notebooks": [
    "kl_penalty"
   ],
@@ -180,7 +180,7 @@
   "number": 5,
   "part": "Part I: Post-training methods",
   "title": "Training Reasoning Models with GRPO",
-  "published": false,
+  "published": true,
   "notebooks": [
    "grpo"
   ],
@@ -221,7 +221,7 @@
   "number": 6,
   "part": "Part I: Post-training methods",
   "title": "Learning from Preferences, and Beyond",
-  "published": false,
+  "published": true,
   "sections": [
    {
     "number": "5",
@@ -284,7 +284,7 @@
   "number": 7,
   "part": "Part II: The RL underneath",
   "title": "From One Action to Many",
-  "published": false,
+  "published": true,
   "sections": [
    {
     "number": "6",
@@ -327,7 +327,7 @@
   "number": 8,
   "part": "Part II: The RL underneath",
   "title": "Policy Gradients over Many Steps",
-  "published": false,
+  "published": true,
   "sections": [
    {
     "number": "7",
@@ -385,7 +385,7 @@
   "number": 9,
   "part": "Part II: The RL underneath",
   "title": "Actor–Critic and GAE",
-  "published": false,
+  "published": true,
   "sections": [
    {
     "number": "8",
@@ -428,7 +428,7 @@
   "number": 10,
   "part": "Part II: The RL underneath",
   "title": "Trust Regions and PPO",
-  "published": false,
+  "published": true,
   "sections": [
    {
     "number": "9",
@@ -476,7 +476,7 @@
   "number": 11,
   "part": "Part II: The RL underneath",
   "title": "Off-Policy Corrections",
-  "published": false,
+  "published": true,
   "sections": [
    {
     "number": "10",
@@ -514,7 +514,7 @@
   "number": 12,
   "part": "",
   "title": "Appendix",
-  "published": false,
+  "published": true,
   "sections": [
    {
     "number": "A",
@@ -527,7 +527,7 @@
   "number": 13,
   "part": "",
   "title": "The Short Companion",
-  "published": false,
+  "published": true,
   "sections": [
    {
     "number": "C",

@@ -67,7 +67,7 @@ def live_tree(files):
         text = re.sub(r"(?m)(?:^|(?<=[.?!] ))\[([^\[\]]*)\]\(([a-z0-9-]+)(?:#[^)\s]*)?\).*?[.?!](?: (?=[A-Z\[*])|$)", pointer, text)
         def link(m):
             return m.group(1) if m.group(2) in hidden else m.group(0)
-        text = re.sub(r"\[((?:[^\[\]]|\$\$.*?\$\$)*)\]\(([a-z0-9-]+)(?:#[^)\s]*)?\)", link, text)
+        text = re.sub(r"\[((?:\$\$(?:(?!\$\$).)*\$\$|[^\[\]$]|\$(?!\$))*)\]\(([a-z0-9-]+)(?:#[^)\s]*)?\)", link, text)
         def practice(m):
             return m.group(0) if m.group(1) in notebooks else ""
         return re.sub(r'\{% include practice\.html notebook="(\w+)"[^%]*%\}\n?\n?', practice, text)
@@ -96,7 +96,8 @@ def live_tree(files):
                 sys.exit("%s is not in %s: add it there, or to DRAFT_ONLY." % (path, TOC))
         else:
             out[path] = blob
-    out["_config.yml"] = files["_config.yml"].replace(b"live: false", b"live: true")
+    if hidden:
+        out["_config.yml"] = files["_config.yml"].replace(b"more_coming: false", b"more_coming: true")
 
     for path in list(files):
         if path.startswith("assets/figures/"):

@@ -11,7 +11,7 @@ permalink: "/"
 
 **Work in progress**
 
-This book is still being written, and for now it is mainly for my own learning. Chapters are first drafts: expect rough edges, gaps and mistakes, and pages that change without notice.{% if site.live %} Chapters appear here one at a time, once they have been proofread; more are on the way.{% endif %}
+This book is still being written, and for now it is mainly for my own learning. Chapters are first drafts: expect rough edges, gaps and mistakes, and pages that change without notice.{% if site.more_coming %} Chapters appear here one at a time, once they have been proofread; more are on the way.{% endif %}
 
 </div>
 
