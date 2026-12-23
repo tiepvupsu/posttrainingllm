@@ -69,10 +69,7 @@ Two properties of [](#eq:pistar) show in the table.
 -   **Answers with equal reward keep their ratio.** B and C keep the reference's ratio $$0.3:0.2$$: the reward does not distinguish two wrong answers, so neither does the optimum.
 -   **No new answers.** $$\pi^\star$$ is zero wherever $$\pi_{\text{ref}}$$ is zero. It reweights the reference; it cannot invent a response the reference would never write.
 
-{% include practice.html notebook="kl_penalty" exercise="2" functions="kl_optimum" %}
-
-<details markdown="1">
-<summary>Show code</summary>
+*In code:*
 
 ```python
 pi_ref = np.array([0.5, 0.3, 0.2])
@@ -90,8 +87,6 @@ for beta in [1.0, 1/3]:
 beta=1.00 pi*=[0.731 0.161 0.108] KL=0.11
 beta=0.33 pi*=[0.953 0.028 0.019] KL=0.50
 ```
-
-</details>
 
 <div class="keyidea" markdown="1">
 

@@ -1,7 +1,0 @@
-torch>=2.1
-transformers>=5.0
-datasets>=3.0
-peft>=0.15
-numpy
-matplotlib>=3.7
-jupyter

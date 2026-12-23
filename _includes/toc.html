@@ -2,10 +2,8 @@
 {%- assign t = site.ui[page.lang] | default: site.ui.en -%}
 {%- assign prefix = "" -%}{%- if page.lang and page.lang != "en" -%}{%- assign prefix = "/" | append: page.lang -%}{%- endif -%}
 {%- comment -%}
-  Contents in Parts: consecutive chapters with the same `part` in _data/toc form one block under
-  that heading (an empty `part` gives a block with a rule and no heading). Chapters are folded to
-  their titles, except the one holding the current page; the current section unfolds its own
-  subsections (filled in by section.html). Pass unfolded=true to list everything (contents page).
+  Jupyter-Book-style contents: each chapter is an uppercase caption, its sections are plain
+  links, and the current section unfolds its own subsections (filled in by section.html).
   Chapters with no sections yet (not written for the web) are not shown.
 {%- endcomment -%}
 <nav class="toc" aria-label="{{ t.contents }}">
@@ -13,23 +11,10 @@
     <li{% if page.url == "/contents" or page.url == "/contents.html" %} class="active" aria-current="page"{% endif %}><a href="{{ prefix | append: '/contents' | relative_url }}">{{ t.contents }}</a></li>
     <li{% if page.slug == "preface" %} class="active" aria-current="page"{% endif %}><a href="{{ prefix | append: '/' | relative_url }}">{{ t.preface | default: "Preface" }}</a></li>
   </ul>
-  {%- assign part = nil -%}{%- assign part_open = false -%}
   {%- for ch in toc -%}
   {%- if ch.sections.size > 0 %}
-  {%- if part_open == false or ch.part != part -%}
-  {%- if part_open %}
-  </div>
-  {%- endif %}
-  <div class="part">
-  {%- if ch.part and ch.part != "" %}
-  <p class="part-title">{{ ch.part }}</p>
-  {%- endif -%}
-  {%- assign part = ch.part -%}{%- assign part_open = true -%}
-  {%- endif -%}
-  {%- assign open = include.unfolded -%}
-  {%- for s in ch.sections -%}{%- if s.slug == page.slug -%}{%- assign open = true -%}{%- endif -%}{%- endfor %}
-  <div class="chapter{% unless open %} folded{% endunless %}">
-    <p class="caption"><button type="button" class="ch-toggle" aria-expanded="{% if open %}true{% else %}false{% endif %}">{{ ch.title }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></p>
+  <div class="chapter">
+    <p class="caption"><button type="button" class="ch-toggle" aria-expanded="true">{{ ch.title }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></p>
     <ul class="sections">
     {%- for s in ch.sections -%}
       <li{% if s.slug == page.slug %} class="active" aria-current="page"{% endif %}>
@@ -40,18 +25,21 @@
   </div>
   {%- endif -%}
   {%- endfor %}
-  {%- if part_open %}
-  </div>
-  {%- endif %}
 </nav>
 <script>
-/* Tap a chapter's title to unfold or fold its sections. Nothing is remembered between pages, so
-   the list stays short. Only the list just above is wired: the contents page has two of them. */
+/* Fold a chapter's sections by tapping its title. Folded chapters are remembered in
+   localStorage; the chapter holding the current page always starts unfolded. */
 (function(){
-  document.currentScript.previousElementSibling.querySelectorAll('.chapter').forEach(function(ch){
-    var b=ch.querySelector('.ch-toggle');
+  var key='ptl-toc-folded', folded={};
+  try{folded=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+  function save(){try{localStorage.setItem(key,JSON.stringify(folded))}catch(e){}}
+  document.querySelectorAll('.toc .chapter').forEach(function(ch){
+    var b=ch.querySelector('.ch-toggle'), name=b.textContent.trim();
+    function set(f){ch.classList.toggle('folded',f);b.setAttribute('aria-expanded',f?'false':'true')}
+    set(!!folded[name]&&!ch.querySelector('li.active'));
     b.addEventListener('click',function(){
-      b.setAttribute('aria-expanded',ch.classList.toggle('folded')?'false':'true');
+      var f=!ch.classList.contains('folded'); set(f);
+      if(f) folded[name]=1; else delete folded[name]; save();
     });
   });
 })();

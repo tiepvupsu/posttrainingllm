@@ -18,7 +18,7 @@ We know [where the KL-regularized objective ends up](kl-optimum) and [how to est
 
 1.  **Sample prompts.** Draw a batch of $$B$$ prompts. Write $$s_{i,0}$$ for the $$i$$-th prompt and $$s_{i,t}$$ for that prompt followed by the first $$t$$ tokens of its response.
 
-2.  **Generate.** For each prompt, sample one response $$\bm a_i\sim\pit(\cdot\given s_{i,0})$$ at temperature $$1$$, so the samples come from the policy whose log-probabilities appear in the update ([Sampling responses for training](training-samples)).
+2.  **Generate.** For each prompt, sample one response $$\bm a_i\sim\pit(\cdot\given s_{i,0})$$ at temperature $$1$$, so the samples come from the policy whose log-probabilities appear in the update ([Sampling responses for training](generation)).
 
 3.  **Score.** Compute the *KL-shaped reward* of each response:
 
@@ -77,16 +77,9 @@ The right-hand side is exactly what step 5 computes for the penalty part of the 
 
 The lower-variance estimator $$k_3$$ behaves differently: used as a reward it gives a biased gradient. GRPO instead adds $$\beta k_3$$ directly to the loss, which gives a different but well-behaved penalty.
 
-{% include practice.html notebook="kl_penalty" exercise="5" functions="kl_grad_via_reward" %}
-
 ## A working implementation
 
 The loop is short enough to run on the running example, where the "model" is a softmax over the three answers. The code follows the six steps.
-
-{% include practice.html notebook="kl_penalty" exercise="4" functions="basic_loop_update" %}
-
-<details markdown="1">
-<summary>Show code</summary>
 
 ```python
 rng = np.random.default_rng(0)
@@ -115,8 +108,6 @@ step 2999  pi = [0.953 0.028 0.019]  accuracy = 0.953
 closed form pi* = [0.953 0.028 0.019]
 ```
 
-</details>
-
 The loop converges to the [closed-form optimum](kl-optimum#the-running-example) for $$\beta=1/3$$. This is the numerical check that the pieces fit: the KL-shaped reward with $$k_1$$, the baseline and the policy gradient together optimize exactly [the objective](kl-objective#eq:kl-rl).
 
 For a real language model the structure is the same. Step 2 calls the model's sampling routine; step 3 runs the checker on each full response and the reference model on the sampled tokens; step 5 sums token log-probabilities into $$\log\pit(\bm a_i\given s_{i,0})$$ and minimizes `-(adv * logp_seq).mean()`.
@@ -131,4 +122,4 @@ The basic RL loop is REINFORCE with a batch-mean baseline on the KL-shaped rewar
 
 **The vanilla method.** The six steps above.
 
-**Its limits.** One baseline for the whole batch mixes easy and hard prompts; each batch is used for one step only, although generation is the expensive part; nothing limits the size of a step; and every token of a response gets the same credit. [The next chapter](reasoning-with-grpo) takes on the first two with GRPO: a baseline from a group of samples of the same prompt, and a batch reused for a few steps.
+**Its limits.** One baseline for the whole batch mixes easy and hard prompts; each batch is used for one step only, although generation is the expensive part; nothing limits the size of a step; and every token of a response gets the same credit. The next pages fix the first two, with a reward from a program and a baseline from a group of samples.

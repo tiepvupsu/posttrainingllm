@@ -6,7 +6,7 @@ slug: "kl-objective"
 permalink: "/kl-objective"
 ---
 
-[The previous chapter](policy-gradient-intro) ended with a working policy gradient. Nothing in it limits how far the model moves; this page adds a penalty for moving.
+[The previous chapter](samples) ended with a working policy gradient. Nothing in it limits how far the model moves; this page adds a penalty for moving.
 
 ## Reward minus a KL penalty
 

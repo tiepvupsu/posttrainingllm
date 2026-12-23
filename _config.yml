@@ -1,11 +1,11 @@
-# Site for Post-Training LLMs from First Principles, served at machinelearningcoban.com/posttrainingllm.
-# GitHub Pages builds the `main` branch; the main site's repo sets the domain machinelearningcoban.com.
+# Standalone site for Post-Training LLMs from First Principles, served at machinelearningcoban.com/posttrainingllm.
+# If this folder becomes a GitHub repo named "posttrainingllm" with Pages enabled, and the
+# main site's repo already uses the custom domain machinelearningcoban.com, GitHub serves it
+# at machinelearningcoban.com/posttrainingllm automatically. Only the domain is shared.
 title: "Post-Training LLMs from First Principles"
 subtitle: "Work in progress · mainly for personal use"
 # PDF download links (top bar and home page). Off until a PDF is built from these pages.
 show_pdf: false
-# publish.py sets this to true on `main` when some chapters are left out: the site then says more are on the way.
-more_coming: false
 author: ""
 url: "https://machinelearningcoban.com"
 baseurl: "/posttrainingllm"
@@ -60,4 +60,4 @@ ui:
        highlight: "Đánh dấu", unhighlight: "Bỏ đánh dấu", hl_readers: "{n} người đọc đã đánh dấu"}
 
 markdown: kramdown
-exclude: [worker, notebooks, Gemfile, Gemfile.lock, README.md, README.live.md, WRITING.md, publish.py, vendor, LICENSE, LICENSE-TEXT, LICENSE-CODE]
+exclude: [worker, Gemfile, Gemfile.lock, README.md, README.public.md, WRITING.md, publish.sh, vendor, LICENSE, LICENSE-TEXT, LICENSE-CODE]

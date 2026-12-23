@@ -63,10 +63,7 @@ Averaging under $$\pit$$: $$0.8(0.470)+0.1(-1.099)+0.1(-0.693)=0.197$$ for $$k_1
 
 </div>
 
-{% include practice.html notebook="kl_penalty" exercise="3" functions="kl_estimators" %}
-
-<details markdown="1">
-<summary>Show code</summary>
+*In code:*
 
 ```python
 np.set_printoptions(precision=3)
@@ -89,8 +86,6 @@ k1: values=[ 0.47  -1.099 -0.693] mean=0.197 var=0.31
 k3: values=[0.095 0.901 0.307] mean=0.197 var=0.06
 true KL = 0.197
 ```
-
-</details>
 
 Why is $$k_3$$ less noisy? When the two policies are close, $$\rho\approx1$$. Then $$k_1=-\log\rho\approx-(\rho-1)$$ swings positive and negative with every sample, while $$k_3=\rho-1-\log\rho\approx\tfrac12(\rho-1)^2$$ is small and positive. Adding $$\rho-1$$ cancels the first-order noise.
 

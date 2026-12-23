@@ -6,7 +6,7 @@ slug: "pg-baselines"
 permalink: "/pg-baselines"
 ---
 
-A *baseline* is a constant subtracted from the reward. It lets the model learn from its bad samples, which [REINFORCE](policy-gradient#reinforce) alone ignores: a below-average answer gets a negative weight and is pushed down. This page shows that it also makes the gradient less noisy, at no cost in bias.
+A *baseline* is a constant subtracted from the reward. This page shows that it fixes both limits of [REINFORCE](policy-gradient#reinforce), the noise and the push on every sampled answer when all rewards are positive, at no cost in bias.
 
 ## Baselines are free in expectation
 
@@ -36,7 +36,7 @@ $$
 \theta\gets\theta+\eta\,(r-b)\,(e_a-\pit), \label{eq:gradient-bandit}
 $$
 
-with step size $$\eta$$. On a [bandit](policy-gradient#when-the-reward-is-noisy) this is called the *gradient bandit algorithm* ([Sutton and Barto 2018, sec. 2.8](#ref-sutton2018)).
+with step size $$\eta$$. On a bandit this is called the *gradient bandit algorithm* ([Sutton and Barto 2018, sec. 2.8](#ref-sutton2018)).
 
 ## How much a baseline reduces the noise
 
@@ -56,10 +56,7 @@ With $$b=0.5$$, the first component is $$0.25$$ whatever is sampled: the estimat
 
 </div>
 
-{% include practice.html notebook="policy_gradient" exercise="4" functions="gradient_estimates, total_variance" %}
-
-<details markdown="1">
-<summary>Show code</summary>
+*In code:*
 
 ```python
 pi = np.array([0.5, 0.3, 0.2]); R = np.array([1., 0, 0])
@@ -78,8 +75,6 @@ b=0.00 mean=[ 0.25 -0.15 -0.1 ] total var=0.095
 b=0.50 mean=[ 0.25 -0.15 -0.1 ] total var=0.060
 b=0.31 mean=[ 0.25 -0.15 -0.1 ] total var=0.037
 ```
-
-</details>
 
 The effect is largest when all rewards share a big constant.
 
@@ -135,8 +130,6 @@ the value in the table. It is below $$J=0.5$$ because the rarely sampled wrong a
 
 <figcaption markdown="span">Total variance of the one-sample gradient $$(r-b)(e_a-\pit)$$ as a function of the baseline $$b$$, for a fixed softmax policy on a 5-armed bandit with all-positive rewards. Curve: exact formula. Dots: Monte Carlo.</figcaption>
 </figure>
-
-{% include practice.html notebook="policy_gradient" exercise="5" functions="optimal_baseline" %}
 
 ## Without a baseline, positive rewards lock in
 

@@ -15,7 +15,6 @@ permalink: "/grpo"
 | 2. Generate | Sample a *group* of $$G$$ responses for each prompt, often $$G=8$$ or $$16$$. |
 | 3. Score | Score each with the verifier: $$R_1,\dots,R_G$$. The KL penalty is not added to the reward; it becomes a separate $$\beta k_3$$ term in the loss, or is dropped. |
 | 4. Baseline | Use the group's own mean $$\bar R$$ and standard deviation $$\hat\sigma$$: $$\hat A_i=(R_i-\bar R)/\hat\sigma$$. Every token of response $$i$$ gets the same weight $$\hat A_i$$. |
-| 5. Update | Average the token terms within each response, then over the group, and take several steps on the same batch, with a [clip](#reusing-a-batch-the-ratio-and-the-clip) that limits how far they go. |
 
 What GRPO does *not* need: no learned reward model, because the verifier is a program, and no learned baseline, because the baseline comes from the group. Only the policy and the frozen reference are in memory.
 
@@ -48,7 +47,7 @@ With the group mean, the rare success on the hard prompt gets the largest push u
 
 </div>
 
-The group baseline has a blind spot: if all $$G$$ samples get the same reward, every advantage is $$0$$ and the prompt teaches nothing. [When GRPO struggles](grpo-limits#groups-that-are-all-right-or-all-wrong) works out how often this happens and what to do about it.
+The same table shows GRPO's main weakness. If all $$G$$ samples for a prompt get the same reward (all pass or all fail), every advantage is $$0$$ and the prompt teaches nothing. On hard prompts this is common: at a pass rate of $$0.02$$ and $$G=8$$, $$0.98^8\approx85\%$$ of groups are all failures, the same stall as [rejection sampling](rs-policy-gradient#what-rejection-sampling-still-lacks).
 
 ## Three group baselines
 
@@ -74,10 +73,7 @@ All three push the passing response up and the failing ones down, and in all thr
 
 </div>
 
-{% include practice.html notebook="grpo" exercise="2" functions="group_advantages" %}
-
-<details markdown="1">
-<summary>Show code</summary>
+*In code:*
 
 ```python
 R = np.array([1.0, 0.0, 0.0, 0.0]); G = len(R)
@@ -97,8 +93,6 @@ RLOO:      [ 1.   -0.33 -0.33 -0.33]
 GRPO:      [ 1.73 -0.58 -0.58 -0.58]
 weight p=0.02 vs p=0.5: 3.6x
 ```
-
-</details>
 
 The three differ in what they optimize.
 
@@ -124,7 +118,7 @@ Let $$\bm a_1,\dots,\bm a_G$$ be independent samples from $$\pit(\cdot\given s_0
 
 </div>
 
-Part 3 says that dividing by $$\hat\sigma$$ changes the objective. A prompt at $$p=0.02$$ gets $$3.6$$ times the weight of a prompt at $$p=0.5$$. That can help: it keeps signal flowing from hard prompts. It can also hurt: it amplifies prompts whose reward is nearly constant, where the advantage is mostly noise. [The next page](grpo-limits#dividing-by-the-standard-deviation) returns to this.
+Part 3 says that dividing by $$\hat\sigma$$ changes the objective. A prompt at $$p=0.02$$ gets $$3.6$$ times the weight of a prompt at $$p=0.5$$. That can help: it keeps signal flowing from hard prompts. It can also hurt: it amplifies prompts whose reward is nearly constant, where the advantage is mostly noise. Dr. GRPO ([Liu and others 2025](#ref-liu2025drgrpo)) argues for dropping the division.
 
 ## Reusing a batch: the ratio and the clip
 
@@ -151,8 +145,6 @@ However many steps are taken on this batch, A's own sample cannot lift $$\pi(A)$
 
 Part II derives why a limit on the step is needed (a bad step changes the data that comes next) and what the clip does not guarantee.
 
-{% include practice.html notebook="grpo" exercise="3" functions="grpo_loss" %}
-
 <div class="keyidea" markdown="1">
 
 **Key idea**
@@ -163,12 +155,15 @@ GRPO is the basic loop with a group of samples per prompt and the group's mean (
 
 **The vanilla method.** Per prompt: sample $$G$$ responses, score them, set $$\hat A_i=(R_i-\bar R)/\hat\sigma$$, and take a few clipped policy-gradient steps on the batch, with an optional $$\beta k_3$$ penalty in the loss.
 
-**Its limits.** All-same groups waste their samples; the division by $$\hat\sigma$$ changes the objective; and every token of a response gets the same credit. The next page looks at the first two, along with two problems that appear in long runs, and at how Dr. GRPO and DAPO fix them.
+**Its limits.** All-same groups waste their samples; the division by $$\hat\sigma$$ changes the objective; and every token of a response gets the same credit. The next page shows what long GRPO runs produce, and lists what the loop still cannot do.
 
 ## References
 
 Ahmadian, Arash, and others. 2024. "Back to Basics: Revisiting REINFORCE-Style Optimization for Learning from Human Feedback in LLMs." In *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics*.
 {: #ref-ahmadian2024 .csl-entry}
+
+Liu, Zichen, and others. 2025. "Understanding R1-Zero-Like Training: A Critical Perspective." *arXiv Preprint arXiv:2503.20783*.
+{: #ref-liu2025drgrpo .csl-entry}
 
 Shao, Zhihong, and others. 2024. "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models." *arXiv Preprint arXiv:2402.03300*.
 {: #ref-shao2024 .csl-entry}

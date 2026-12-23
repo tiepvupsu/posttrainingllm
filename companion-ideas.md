@@ -22,7 +22,7 @@ The model writes one token at a time, so the probability of the whole response i
 
 </div>
 
-In the book: [The next-token model](next-token), [Sampling responses for training](training-samples).
+In the book: [The next-token model](next-token), [Sampling responses for training](generation).
 
 ## The policy gradient: SFT on your own samples, weighted
 

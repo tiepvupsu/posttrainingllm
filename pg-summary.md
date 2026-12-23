@@ -2,8 +2,8 @@
 layout: "section"
 lang: "en"
 title: "Summary"
-slug: "pg-many-steps-summary"
-permalink: "/pg-many-steps-summary"
+slug: "pg-summary"
+permalink: "/pg-summary"
 ---
 
 -   [The policy gradient](pg-derive) follows from the factorized probability of a trajectory, the log-derivative trick, and the fact that the environment terms have zero gradient. The result, $$\E[\sum_t\grad\log\pit(a_t\given s_t)R(\tau)]$$, needs samples but no model of the world.

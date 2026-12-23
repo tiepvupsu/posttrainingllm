@@ -6,13 +6,13 @@ slug: "bandits"
 permalink: "/bandits"
 ---
 
-[The noisy running example](policy-gradient#when-the-reward-is-noisy) and [exploration](exploration) introduced bandits on one prompt, and explained why the policy gradient, not the classic algorithms, carries over to language models. This page collects the classic algorithms: how regret is measured, how fast averages concentrate, and three ways to explore ($$\varepsilon$$-greedy, UCB and Thompson sampling), with their guarantees and a race on a standard testbed.
+[The bandit view](bandit) and [exploration](exploration) introduced bandits through the noisy running example, and explained why the policy gradient, not the classic algorithms, carries over to language models. This page collects the classic algorithms: how regret is measured, how fast averages concentrate, and three ways to explore ($$\varepsilon$$-greedy, UCB and Thompson sampling), with their guarantees and a race on a standard testbed.
 
 **Notation.** There are $$K$$ arms (actions). Arm $$a$$ pays a random reward with mean $$\mu_a$$. In round $$t$$ the algorithm pulls arm $$a_t$$. $$N_t(a)$$ is the number of pulls of arm $$a$$ before round $$t$$, and $$\hat\mu_t(a)$$ the average of their rewards.
 
 ## Regret
 
-Write $$\mu^\star=\max_a\mu_a$$, $$a^\star$$ for an arm achieving it, and $$\Delta_a=\mu^\star-\mu_a\ge0$$ for the *gap* of arm $$a$$. As in [exploration](exploration#learning-while-earning), the (expected) *regret* after $$T$$ rounds is the reward lost relative to always playing $$a^\star$$:
+Write $$\mu^\star=\max_a\mu_a$$, $$a^\star$$ for an arm achieving it, and $$\Delta_a=\mu^\star-\mu_a\ge0$$ for the *gap* of arm $$a$$. As in [the bandit view](bandit#learning-while-earning), the (expected) *regret* after $$T$$ rounds is the reward lost relative to always playing $$a^\star$$:
 
 $$
 \mathrm{Reg}(T)=T\mu^\star-\E\Big[\sum_{t=1}^{T}\mu_{a_t}\Big].

@@ -32,7 +32,7 @@ The reasons echo why per-answer bandit methods lost out in [exploration](explora
 
 1.  **The action space is huge and states never repeat.** A network would need accurate values for every one of about $$150{,}000$$ tokens at every prefix, and the same prefix is essentially never seen twice.
 2.  **The pretrained model is already a policy.** Its logits are a good $$\pit$$ from day one. There is no comparably good $$Q$$ function to start from.
-3.  **The max over noisy estimates is biased upward.** $$\E[\max_a\hat Q_a]\ge\max_a\E[\hat Q_a]$$, and the bias grows with the number of actions: the same effect as [picking the best average](exploration#estimating-an-arms-mean) and the [winner's curse](best-of-n#with-a-learned-scorer-the-winners-curse).
+3.  **The max over noisy estimates is biased upward.** $$\E[\max_a\hat Q_a]\ge\max_a\E[\hat Q_a]$$, and the bias grows with the number of actions: the same effect as [picking the best average](bandit#estimating-an-arms-mean) and the [winner's curse](best-of-n#with-a-learned-scorer-the-winners-curse).
 4.  **Rewards come at the end.** A TD update moves a final reward back one step per update, while the plain return of a response is exact when $$\gamma=1$$.
 5.  **The KL anchor is a constraint on the policy.** Staying close to the reference ([the KL-regularized objective](kl-objective)) is natural to express for $$\pit$$, not for $$Q$$.
 

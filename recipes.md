@@ -6,7 +6,7 @@ slug: "recipes"
 permalink: "/recipes"
 ---
 
-Part I introduced its methods one at a time, each fixing a limit of the one before: [SFT](sft), [rejection sampling](rejection-sampling), the [policy gradient](policy-gradient), [RL with a KL penalty](kl-objective), [GRPO](grpo), [RLHF](rlhf), [DPO](dpo), [AI feedback](ai-feedback), [distillation](distillation) and [best-of-$$N$$](best-of-n). Real systems combine them. This page shows how, gives a rule for when RL is worth its cost, and answers the question behind all of Part I: why can RL produce a model better than its demonstrations?
+Part I introduced its methods one at a time, each fixing a limit of the one before: [SFT](sft), [rejection sampling](rejection-sampling), the [policy gradient](policy-gradient), [RL with a KL penalty](kl-objective), [RLHF](rlhf), [DPO](dpo), [AI feedback](ai-feedback), [distillation](distillation) and [best-of-$$N$$](best-of-n). Real systems combine them. This page shows how, gives a rule for when RL is worth its cost, and answers the question behind all of Part I: why can RL produce a model better than its demonstrations?
 
 ## The modern recipe
 

@@ -6,7 +6,7 @@ slug: "sft"
 permalink: "/sft"
 ---
 
-*Supervised fine-tuning* (SFT) uses the first of [the three signals](sft-and-rejection-sampling#three-kinds-of-signal), demonstrations: it trains the model on examples of good responses, with the same next-token objective as pretraining. It is usually the first post-training stage.
+*Supervised fine-tuning* (SFT) uses the first of [the three signals](landscape#three-kinds-of-signal), demonstrations: it trains the model on examples of good responses, with the same next-token objective as pretraining. It is usually the first post-training stage.
 
 ## The data: prompts and responses
 
@@ -32,7 +32,7 @@ The only difference from pretraining is which tokens count: the loss is applied 
 **1. Maximum likelihood.** We have pairs (prompt $$s_0$$, good response $$\bm a$$) and want a model under which those responses are likely given their prompts. The standard estimator maximizes the average log-probability of the data, or equivalently minimizes its negative:
 
 $$
-\mathcal L_{\text{SFT}}(\theta)=-\E_{(s_0,\bm a)\sim\mathcal D}\big[\log\pit(\bm a\given s_0)\big].
+\mathcal L(\theta)=-\E_{(s_0,\bm a)\sim\mathcal D}\big[\log\pit(\bm a\given s_0)\big].
 $$
 
 This is the same principle as fitting a logistic regression: choose the parameters that make the observed outcomes most probable.
@@ -56,8 +56,6 @@ If the model assigns $$0.9$$ to “`4`” and $$0.8$$ to end-of-sequence, the lo
 
 </div>
 
-{% include practice.html notebook="sft" exercise="2" functions="build_example" %}
-
 ## The gradient
 
 Training follows the gradient of this loss, and its form is simplest with respect to the logits. Write $$z\in\R^{\vert \mathcal V\vert }$$ for the logits at position $$t$$, so $$\pit(\cdot\given s_t)=\mathrm{softmax}(z)$$. Since $$\log\mathrm{softmax}(z)_a=z_a-\log\sum_be^{z_b}$$,
@@ -68,20 +66,16 @@ $$
 
 The gradient is “predicted distribution minus target.” In the example, if the model’s probabilities over $$\{\texttt{3},\texttt{4},\texttt{5}\}$$ (ignoring the rest of the vocabulary) are $$(0.05,0.9,0.05)$$, the gradient on those logits is $$(0.05,-0.1,0.05)$$: gradient descent raises the logit of the correct token and lowers the others in proportion to how much probability they took. The same vector with the opposite sign, $$\nabla_z\log\pi(a)=e_a-\pi$$, is the gradient of the log-probability of $$a$$; it comes back as [the score](policy-gradient#the-score-of-a-softmax-policy) when the model trains on its own samples.
 
-{% include practice.html notebook="sft" exercise="5" functions="ce_grad_logits" %}
-
 ## Averaging over tokens {#sec:sft-averaging}
 
-Equation [](#eq:sft) sums over tokens and averages over examples, so long responses contribute more to the gradient than short ones. Implementations differ: averaging over all response tokens in the batch (each token weighs the same) is the most common; averaging per sequence first (each example weighs the same) is the other option. The choice changes how much the model learns from long versus short responses. In PyTorch the token-averaged loss is one line:
+Equation [](#eq:sft) sums over tokens and averages over examples, so long responses contribute more to the gradient than short ones. Implementations differ: averaging over all response tokens in the batch (each token weighs the same) is the most common; averaging per sequence first (each example weighs the same) is the other option. The choice changes how much the model learns from long versus short responses, and the same question returns, with sharper consequences, in RL. In PyTorch the token-averaged loss is one line:
 
 ```python
 loss = F.cross_entropy(logits[:, :-1].flatten(0, 1),
                        labels[:, 1:].flatten(),
                        ignore_index=-100)
-# labels: the input token ids, with prompt positions set to -100
+# labels at prompt positions are set to -100
 ```
-
-{% include practice.html notebook="sft" exercise="4" functions="sft_loss" %}
 
 ## What SFT learns: the demonstrator
 
@@ -91,7 +85,7 @@ $$
 \mathcal L_{\text{SFT}}(\theta)=\E_{s_0}\big[\KL\big(\pi_D(\cdot\given s_0)\,\|\,\pit(\cdot\given s_0)\big)\big]+\text{const},
 $$
 
-where the constant is the demonstrator’s entropy, averaged over prompts; it does not depend on $$\theta$$. This is [cross-entropy = entropy + KL](entropy-kl#eq:ce-kl) with the data distribution $$p=\pi_D$$ and the model $$q=\pit$$: the demonstrations are samples from $$\pi_D$$, so the SFT loss is a [Monte Carlo estimate](monte-carlo) of the cross-entropy, and minimizing it minimizes the KL. This direction of the KL, with the data distribution first, is called the *forward* KL. It is *mass-covering*: the model is penalized for assigning low probability to anything the demonstrator does.
+where the constant is the demonstrator’s entropy. This is [cross-entropy = entropy + KL](entropy-kl#eq:ce-kl) with the data distribution $$p=\pi_D$$ and the model $$q=\pit$$: the demonstrations are samples from $$\pi_D$$, so the SFT loss is a [Monte Carlo estimate](monte-carlo) of the cross-entropy, and minimizing it minimizes the KL. SFT therefore pulls the model toward the demonstrator in the *forward* KL, which is mass-covering: the model is penalized for assigning low probability to anything the demonstrator does.
 
 <div class="example" markdown="1">
 
@@ -99,24 +93,19 @@ where the constant is the demonstrator’s entropy, averaged over prompts; it do
 
 Suppose annotators answering the [discount prompt](next-token#running-example) wrote A half the time, B $$30\%$$ of the time and C $$20\%$$: $$\pi_D=(0.5,0.3,0.2)$$. Compare three candidate models by their SFT loss (the cross-entropy against $$\pi_D$$):
 
-| model $$\big(\pit(A),\pit(B),\pit(C)\big)$$ | SFT loss  | $$\KL(\pi_D\,\Vert\,\pit)$$ | accuracy |
+| model $$\big(\pit(A),\pit(B),\pit(C)\big)$$ | SFT loss  | $$\KL(\pi_D\|\pit)$$ | accuracy |
 |:--------------------------------------------|:---------:|:--------------------:|:--------:|
 | $$(0.5,0.3,0.2)$$, copies the data          | $$1.030$$ |        $$0$$         | $$0.50$$ |
 | $$(0.33,0.33,0.33)$$, uniform               | $$1.099$$ |      $$0.069$$       | $$0.33$$ |
 | $$(0.98,0.01,0.01)$$, commits to A          | $$2.313$$ |      $$1.283$$       | $$0.98$$ |
 
-SFT prefers the copy and strongly penalizes the model that commits to the correct answer, because forward KL charges heavily for putting little probability where the data has a lot. That is mass-covering at work. The loss is lowest at the data distribution itself, so SFT has no reason to become more accurate than its data. From here on, the SFT model in the running example is $$\pi_{\text{SFT}}=(0.5,0.3,0.2)$$, with accuracy $$0.5$$.
+SFT prefers the copy and strongly penalizes the model that commits to the correct answer, because forward KL charges heavily for putting little probability where the data has a lot. That is “mass-covering,” and it is the precise sense in which SFT cannot exceed its data. From here on, the SFT model in the running example is $$\pi_{\text{SFT}}=(0.5,0.3,0.2)$$, with accuracy $$0.5$$.
 
 </div>
 
-{% include practice.html notebook="sft" exercise="1" functions="sft_loss_on_distribution, kl_divergence" %}
-
-<details markdown="1">
-<summary>Show code</summary>
+*In code:*
 
 ```python
-import numpy as np
-
 pi_D = np.array([0.5, 0.3, 0.2])      # annotators' answers
 models = {"copy":    [0.5, 0.3, 0.2],
           "uniform": [1/3, 1/3, 1/3],
@@ -135,8 +124,6 @@ uniform  loss=1.099 KL=0.069
 commit   loss=2.313 KL=1.283
 ```
 
-</details>
-
 <div class="theorem theorem-proposition" id="prop:sft-ceiling" markdown="1">
 
 **Proposition (The demonstration ceiling)**
@@ -146,20 +133,18 @@ If the policy class contains $$\pi_D$$ and data is unlimited, the minimizer of [
 </div>
 <div class="proof" markdown="1">
 
-*Proof.* By the identity above, minimizing the loss minimizes the KL, which is nonnegative and zero iff $$\pit(\cdot\given s_0)=\pi_D(\cdot\given s_0)$$ for $$s_0$$-almost every prompt. Equal policies give equal distributions over $$(s_0,\bm a)$$, hence equal expected reward. ◻
+*Proof.* The KL is nonnegative and zero iff $$\pit(\cdot\given s_0)=\pi_D(\cdot\given s_0)$$ for $$s_0$$-almost every prompt. Equal policies give equal distributions over $$(s_0,\bm a)$$, hence equal expected reward. ◻
 
 </div>
 
-SFT therefore imitates; it does not optimize. With perfect demonstrations that is fine. With imperfect ones, it copies the mistakes along with the skill, and nothing in the objective says which is which. [The figure below](#fig:sft-saturation) shows how quickly SFT saturates. The demonstrations pass $$56\%$$ of the time. SFT reaches $$51\%$$ after $$40$$ updates and $$56\%$$ after about $$100$$, and $$200$$ more updates on the same data leave it there.
+SFT therefore imitates; it does not optimize. With perfect demonstrations that is fine. With imperfect ones, it copies the mistakes along with the skill, and nothing in the objective says which is which. The left part of [the figure below](#fig:landscape-toy) shows it: trained on demonstrations that pass $$56\%$$ of the time, SFT converges to $$56\%$$, and more SFT on the same data does nothing.
 
-<figure id="fig:sft-saturation" markdown="1">
+<figure id="fig:landscape-toy" markdown="1">
 
-![Figure]({{ '/assets/figures/sft-saturation.png' | relative_url }})
+![Figure]({{ '/assets/figures/fig-1-1.png' | relative_url }})
 
-<figcaption markdown="span">SFT on a toy language model (8 prompts, 6-token responses; a response passes if at least 4 tokens match a hidden target). The pass rate climbs quickly, then flattens at the pass rate of the demonstrations. Mean over 5 seeds; the band is $$\pm2$$ standard errors.</figcaption>
+<figcaption markdown="span">Post-training methods on a toy language model (8 prompts, 6-token completions, reward 1 if at least 4 tokens match a hidden target; 5 seeds). SFT on demonstrations that pass $$56\%$$ of the time converges to the demonstrator. From that SFT model: more SFT stays flat; training on the model’s own successes (expert iteration) and online RL both reach $$0.90$$; offline learning from a fixed set of preference pairs (DPO) reaches $$0.79$$. Later chapters explain each method.</figcaption>
 </figure>
-
-The ceiling assumes that responses are *sampled* from the model at [temperature](sampling#decoding-settings-change-the-distribution) $$1$$, as in the definition of $$J$$. Decoding can change the accuracy without any training. [Greedy decoding](sampling#greedy-decoding-versus-sampling) always takes the most likely option. Treating each answer as one option, $$\pi_{\text{SFT}}=(0.5,0.3,0.2)$$ then always answers A and scores $$100\%$$ on this prompt. That works only because A is the most common answer in the demonstrations: if B were the most common, greedy decoding would score $$0\%$$.
 
 ## Exposure bias
 
@@ -167,7 +152,7 @@ The ceiling assumes that responses are *sampled* from the model at [temperature]
 
 **Pitfall: exposure bias**
 
-During SFT the model always conditions on the demonstrator’s prefix $$s_t$$; at test time it conditions on its *own*. A small per-token error rate $$\epsilon$$ can therefore compound: once the model drifts into prefixes the demonstrator never produced, it has no training signal for how to recover. For imitation learning in general, the expected cost can grow like $$\epsilon T^2$$ in the worst case, rather than $$\epsilon T$$ ([Ross, Gordon, and Bagnell 2011](#ref-ross2011)). Training on the model’s *own* samples, as [rejection sampling](rejection-sampling) does, reduces this problem.
+During SFT the model always conditions on the demonstrator’s prefix $$s_t$$; at test time it conditions on its *own*. A small per-token error rate $$\epsilon$$ can therefore compound: once the model drifts into prefixes the demonstrator never produced, it has no training signal for how to recover. For imitation learning in general the expected cost grows like $$\epsilon T^2$$ rather than $$\epsilon T$$ ([Ross, Gordon, and Bagnell 2011](#ref-ross2011)). Training on the model’s *own* samples, as every method after SFT does, avoids this.
 
 </div>
 
@@ -176,24 +161,22 @@ During SFT the model always conditions on the demonstrator’s prefix $$s_t$$; a
 SFT starts from the pretrained weights and continues training them; it does not add a new model. In *full fine-tuning* every parameter is updated. In *parameter-efficient* fine-tuning, most weights are frozen and a small number of new ones are trained. The most common is LoRA ([Hu and others 2022](#ref-hu2022)): for a frozen weight matrix $$W\in\R^{d\times k}$$, train a low-rank update
 
 $$
-W'=W+\frac{\alpha}{r}BA,\qquad B\in\R^{d\times r},\ A\in\R^{r\times k},\ r\ll\min(d,k),
+W'=W+\frac{\alpha}{r}BA,\qquad B\in\R^{d\times r},\ A\in\R^{r\times k},\ r\ll\min(d,k).
 $$
 
-where $$r$$ is the rank of the update and $$\alpha$$ is a fixed scaling constant.
-
-For a $$4096\times4096$$ projection, full fine-tuning trains $$16.8$$ million parameters; LoRA with $$r=16$$ trains $$2\cdot4096\cdot16=131{,}072$$, about $$0.8\%$$. $$B$$ is initialized to zero, so training starts exactly at the pretrained model. A convenient side effect: turning the adapter off recovers the model that training started from, so there is no need to store a second, frozen copy of it.
+For a $$4096\times4096$$ projection, full fine-tuning trains $$16.8$$ million parameters; LoRA with $$r=16$$ trains $$2\cdot4096\cdot16=131{,}072$$, about $$0.8\%$$. $$B$$ is initialized to zero, so training starts exactly at the pretrained model. A convenient side effect for the RL stages that follow SFT: turning the adapter off recovers the starting model, so keeping a frozen copy of it costs no extra memory.
 
 ## SFT in practice
 
--   **Hyperparameters.** Typical full fine-tuning uses a learning rate around $$10^{-5}$$ with warmup and decay, for two or three epochs; LoRA uses a larger rate, around $$10^{-4}$$. More epochs keep lowering the training loss but can make the model worse: it starts to memorize the exact wording of the demonstrations.
+-   **Hyperparameters.** Typical full fine-tuning uses a learning rate around $$10^{-5}$$ with warmup and decay, for two or three epochs; LoRA uses a larger rate, around $$10^{-4}$$, because the adapter starts from zero. More epochs keep lowering the training loss but can make the model worse: it starts to memorize the exact wording of the demonstrations.
 
 -   **Packing.** Examples vary in length, so several are concatenated into one fixed-length sequence, with attention masked so that each example sees only its own tokens. This avoids wasting compute on padding.
 
--   **What to watch.** Held-out loss on SFT data tells you how well the model imitates the demonstrations; it does not tell you whether answers are good. Evaluate on the tasks you care about, and read samples.
+-   **What to watch.** Held-out loss on SFT data tells you whether the model fits the format; it does not tell you whether answers are good. Evaluate on the tasks you care about, and read samples.
 
 -   **Why it comes first.** SFT is cheap and stable. It teaches the chat format, instruction following and a style of reasoning, which gives the later stages a reasonable model to start from.
 
-**The limit, and what comes next.** SFT needs someone to write good responses, and it reproduces whatever mix of good and bad responses they wrote. On the running example, sampling at temperature $$1$$, it is stuck at $$50\%$$ accuracy. To do better, the model must be told which of its *own* answers are good, and the cheapest way to tell it is a checker. Before a checker can score the model’s answers, they have to be sampled in the right way: that is [the next page](training-samples).
+**The limit, and what comes next.** SFT needs someone to write good responses, and it reproduces whatever mix of good and bad responses they wrote. On the running example it is stuck at $$50\%$$ accuracy. To do better, the model must be told which of its *own* answers are good, and the cheapest way to tell it is a checker. [The next chapter](samples) adds one.
 
 ## References
 

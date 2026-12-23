@@ -133,14 +133,7 @@ The key difference from RLHF is not the loss but the *data*. DPO learns from a f
 -   **Overfitting fixed preferences.** When one response always wins, the loss keeps pushing the margin toward infinity; IPO caps it.
 -   **Mistakes outside the data.** Mistakes the current policy makes, but the dataset never shows, are never corrected.
 
-[The figure below](#fig:landscape-toy) continues [the toy experiment from the SFT page](sft#fig:sft-saturation) with several methods. Offline DPO on pairs sampled once from the SFT model improves the pass rate from $$0.56$$ to $$0.79$$, then flattens below online RL ($$0.90$$). *Online* or *iterative* DPO, which regenerates and relabels pairs from the current policy each round, closes much of the gap.
-
-<figure id="fig:landscape-toy" markdown="1">
-
-![Figure]({{ '/assets/figures/fig-1-1.png' | relative_url }})
-
-<figcaption markdown="span">Post-training methods on a toy language model (8 prompts, 6-token completions, reward 1 if at least 4 tokens match a hidden target; 5 seeds). SFT on demonstrations that pass $$56\%$$ of the time converges to the demonstrator. From that SFT model: more SFT stays flat; training on the model’s own successes (expert iteration) and online RL both reach $$0.90$$; offline learning from a fixed set of preference pairs (DPO) reaches $$0.79$$. The SFT part of the run is [the figure on the SFT page](sft#fig:sft-saturation); expert iteration is [the rejection-sampling loop](rejection-sampling).</figcaption>
-</figure>
+In [the toy experiment on the SFT page](sft#fig:landscape-toy), offline DPO on pairs sampled once from the SFT model improves the pass rate from $$0.56$$ to $$0.79$$, then flattens below online RL ($$0.90$$). *Online* or *iterative* DPO, which regenerates and relabels pairs from the current policy each round, closes much of the gap.
 
 <div class="keyidea" markdown="1">
 

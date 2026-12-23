@@ -52,8 +52,6 @@ The last row is a loophole in miniature. A lenient verifier that accepts a respo
 
 </div>
 
-{% include practice.html notebook="grpo" exercise="1" functions="verify" %}
-
 ## Why verifiable rewards matter
 
 Verifiable rewards are much harder to hack than a reward learned from human judgments, because there is no model error to exploit: the answer is right or it is not. They are not impossible to hack (a lenient parser, tests that miss edge cases), so verifiers are written and tested as carefully as any other production code. Because the reward is trustworthy, RL can be run far longer and harder than against a learned reward, and the KL penalty can be small.

@@ -6,7 +6,7 @@ slug: "rlvr-limits"
 permalink: "/rlvr-limits"
 ---
 
-[GRPO](grpo) with a [verifier](rlvr) is the core of the recipe behind the first open reasoning models. This page summarizes what long runs of it produced, and lists what the loop still cannot do, each limit with the method that addresses it.
+[GRPO](grpo) with a [verifier](rlvr) is the whole recipe behind the first open reasoning models. This page summarizes what long runs of it produced, and lists what the loop still cannot do, each limit with the method that addresses it.
 
 ## What long RLVR runs produce
 
@@ -25,7 +25,7 @@ OpenAI's o1 had shown similar reasoning gains a few months earlier, without publ
 | **Coarse credit.** One number for the whole response; every token gets the same weight. | A learned critic that predicts the reward token by token (below), as in PPO. |
 | **Each sample used a few times at most.** Generation is the expensive part. | Reusing a batch with the importance ratio, as in PPO. |
 | **No principled limit on the step.** One large step can wreck the policy. | Trust regions: TRPO, and PPO's clip. |
-| **No signal from prompts it never solves.** Every group is all wrong. | Easier prompts first, or SFT to raise the pass rate; [keeping only mixed groups](grpo-limits#groups-that-are-all-right-or-all-wrong) helps once some samples pass. |
+| **No signal from all-same groups.** Hard prompts give all-fail groups. | Sampling extra responses and keeping only mixed groups, as in DAPO ([Yu and others 2025](#ref-yu2025dapo)). |
 | **Verifier loopholes.** The policy finds them. | Careful verifiers, tested like production code. |
 | **Long responses.** Reasoning runs to thousands of tokens. | Efficient generation and asynchronous training. |
 
@@ -60,3 +60,6 @@ DeepSeek-AI. 2025. "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via 
 
 Shao, Zhihong, and others. 2024. "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models." *arXiv Preprint arXiv:2402.03300*.
 {: #ref-shao2024 .csl-entry}
+
+Yu, Qiying, and others. 2025. "DAPO: An Open-Source LLM Reinforcement Learning System at Scale." *arXiv Preprint arXiv:2503.14476*.
+{: #ref-yu2025dapo .csl-entry}

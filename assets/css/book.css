@@ -51,11 +51,8 @@ a:hover { text-decoration: underline; }
 .toc a { display: block; padding: .26rem .5rem; color: var(--muted); border-radius: 4px; line-height: 1.35; }
 .toc a:hover { color: var(--accent); background: var(--panel); text-decoration: none; }
 .toc .front { margin-bottom: .6rem; }
-.toc .part { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
-.toc .part-title { margin: 0 0 .35rem; padding: 0 .5rem; color: var(--muted); font-weight: 700; font-size: .7rem;
+.toc .caption { margin: 1.1rem 0 .3rem; padding: 0 .5rem; color: var(--ink); font-weight: 700; font-size: .74rem;
   text-transform: uppercase; letter-spacing: .045em; line-height: 1.4; }
-.toc .caption { margin: 0; padding: .1rem .5rem; color: var(--ink); font-weight: 600; line-height: 1.35; }
-.toc .chapter:not(.folded) .sections { margin: .1rem 0 .5rem .5rem; }
 .toc .ch-toggle { display: flex; align-items: center; justify-content: space-between; gap: .4rem; width: 100%;
   padding: .15rem 0; border: 0; background: none; font: inherit; color: inherit; text-transform: inherit;
   letter-spacing: inherit; text-align: left; cursor: pointer; }
@@ -227,8 +224,3 @@ mark.hlp[data-lvl="3"] { text-decoration-style: solid; background: color-mix(in 
 .hl-btn:hover { border-color: var(--accent); color: var(--accent); }
 @media (prefers-color-scheme: dark) { mark.hl, .hl-math { background: color-mix(in srgb, #c9a227 40%, transparent); } }
 @media print { .hl-btn { display: none; } mark.hl, mark.hlp { background: none; text-decoration: none; } }
-
-/* practice exercises: a link line, and the code block that would give the answer away */
-.practice { font-family: var(--sans); font-size: .88rem; border-left: 3px solid var(--analogy-c); padding: .3rem 0 .3rem .8rem; margin: 1rem 0; }
-.practice strong { color: var(--analogy-c); }
-.practice a { white-space: nowrap; }

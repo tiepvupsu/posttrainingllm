@@ -6,7 +6,7 @@ slug: "many-prompts"
 permalink: "/many-prompts"
 ---
 
-So far the setting had [one prompt](policy-gradient#the-goal). A training set has many, and both the best answer and the right [baseline](pg-baselines) depend on the prompt. This page adds the prompt to the setting, and shows how data sampled from one policy can evaluate another.
+So far the setting had [one prompt](bandit). A training set has many, and both the best answer and the right [baseline](pg-baselines) depend on the prompt. This page adds the prompt to the setting, and shows how data sampled from one policy can evaluate another.
 
 ## The contextual bandit
 
@@ -46,7 +46,7 @@ Two prompts with a pass/fail checker. On the easy prompt the model passes $$90\%
 | pass on hard prompt | $$+0.5$$ | $$1-0.1=+0.9$$ |
 | fail on hard prompt | $$-0.5$$ | $$-0.1$$ |
 
-The expected update is the same either way. The per-prompt version puts its weight on the surprising outcomes: a pass on the hard prompt is a real discovery, a pass on the easy one is expected. Estimating each prompt's pass rate from several samples of that same prompt is exactly what group-based methods such as [GRPO](grpo) do.
+The expected update is the same either way. The per-prompt version puts its weight on the surprising outcomes: a pass on the hard prompt is a real discovery, a pass on the easy one is expected. Estimating each prompt's pass rate from several samples of that same prompt is exactly what the group-based methods of the next chapter do.
 
 </div>
 
@@ -103,8 +103,6 @@ A behavior policy chose action 1 with probability $$0.8$$ and action 2 with $$0.
 Reusing a batch of responses after the model has taken a gradient step is the same problem: the samples came from the model of a moment ago, $$\pi_{\theta_{\text{old}}}$$, and each must be reweighted by $$\pit(a\given s)/\pi_{\theta_{\text{old}}}(a\given s)$$. GRPO and PPO do exactly this, and clip the weight. Asynchronous training systems, whose samples come from a model a few steps old, need the same correction.
 
 </div>
-
-{% include practice.html notebook="policy_gradient" exercise="10" functions="ips_estimate" %}
 
 <div class="keyidea" markdown="1">
 
