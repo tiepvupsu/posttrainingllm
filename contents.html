@@ -18,7 +18,10 @@ permalink: "/contents"
       {%- endif %}
     </header>
     <h2>{{ t.contents }}</h2>
-    {% include toc.html %}
+    {% include toc.html unfolded=true %}
+    {%- if site.more_coming %}
+    <p>More chapters are on the way.</p>
+    {%- endif %}
     {% include visits.html %}
   </main>
 </div>

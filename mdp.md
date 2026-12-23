@@ -6,7 +6,7 @@ slug: "mdp"
 permalink: "/mdp"
 ---
 
-A [bandit](bandit) has one decision and no consequences. This page lets decisions follow one another, each changing what the agent sees next.
+A [bandit](policy-gradient#when-the-reward-is-noisy) has one decision and no consequences. This page lets decisions follow one another, each changing what the agent sees next.
 
 ## The agent–environment loop
 

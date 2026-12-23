@@ -6,7 +6,7 @@ slug: "step-size"
 permalink: "/step-size"
 ---
 
-[Policy gradients](pg) and [GAE](gae) say which way to move the policy. This page asks how far, and shows why the answer matters more in RL than in supervised learning.
+[Policy gradients](pg-many-steps) and [GAE](gae) say which way to move the policy. This page asks how far, and shows why the answer matters more in RL than in supervised learning.
 
 ## A step too far
 

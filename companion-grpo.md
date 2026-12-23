@@ -56,7 +56,7 @@ The reward $$R_i$$ comes from a verifier: an answer check or unit tests ("RL wit
 -   Length blows up and hits the limit. Log the length of correct and wrong answers separately, and the truncation rate.
 -   Entropy collapse. After a collapse onto wrong answers, all-wrong groups give no gradient to climb back.
 
-In the book: [Verifiable rewards](rlvr), [GRPO: a baseline from a group of samples](grpo), [Reasoning models and the limits of the loop](rlvr-limits), [PPO-RLHF and GRPO](ppo-llm).
+In the book: [Verifiable rewards](rlvr), [GRPO: a baseline from a group of samples](grpo), [When GRPO struggles](grpo-limits), [Reasoning models and the limits of the loop](rlvr-limits), [PPO-RLHF and GRPO](ppo-llm).
 
 ## GRPO's relatives
 
@@ -88,4 +88,4 @@ Compare each answer with the average of the *other* answers to the same prompt. 
 
 **Watch for** differences between variants that are within seed noise. Compare them like an A/B test: a fixed budget, several seeds, paired evaluation, and a correction for testing many variants.
 
-In the book: [Three group baselines](grpo#three-group-baselines). The design space of GRPO is covered in a later chapter of the book that is not yet on this site.
+In the book: [Three group baselines](grpo#three-group-baselines), and [When GRPO struggles](grpo-limits) for Dr. GRPO and DAPO. The rest of GRPO's design space is covered in a later chapter of the book that is not yet on this site.

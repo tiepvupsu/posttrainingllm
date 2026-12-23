@@ -15,7 +15,7 @@ Throughout this chapter two policies play different roles.
 -   **The behavior policy** $$\pi_b$$ produced the samples. In a language-model system it is the inference engine (vLLM, SGLang) running some version of the weights.
 -   **The target policy** $$\pi$$ is the one whose gradient we want: the current weights, as computed by the training engine.
 
-Every method in [Policy gradients](pg) assumed $$\pi_b=\pi$$. When they differ, an average over samples from $$\pi_b$$ estimates the wrong expectation. The importance ratio fixes that. For any function $$f$$ of an action,
+Every method in [Policy gradients](pg-many-steps) assumed $$\pi_b=\pi$$. When they differ, an average over samples from $$\pi_b$$ estimates the wrong expectation. The importance ratio fixes that. For any function $$f$$ of an action,
 
 $$
 \E_{a\sim\pi}[f(a)]=\sum_a\pi(a)f(a)=\sum_a\pi_b(a)\frac{\pi(a)}{\pi_b(a)}f(a)=\E_{a\sim\pi_b}\Big[\frac{\pi(a)}{\pi_b(a)}f(a)\Big], \label{eq:is-identity}

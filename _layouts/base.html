@@ -119,6 +119,9 @@
         });
         ch.style.display=(!q||any||capHit)?'':'none';
       });
+      document.querySelectorAll('.toc .part').forEach(function(p){
+        p.style.display=[].some.call(p.querySelectorAll('.chapter'),function(ch){return ch.style.display!=='none'})?'':'none';
+      });
     }
     function search(){
       var q=box.value.trim().toLowerCase();
@@ -156,9 +159,9 @@
       if(e.key==='Enter'){var f=out.querySelector('a.hit'); if(f) location.href=f.href}
       if(e.key==='Escape'){box.value='';search()}
     });
-    /* Keep the active entry in view when the sidebar is long. */
-    var a=document.querySelector('.toc li.active');
-    if(a){var s=document.getElementById('sidebar'); s.scrollTop=Math.max(0,a.offsetTop-s.clientHeight/3)}
+    /* Scroll the sidebar only when the active entry would start out of view. */
+    var a=document.querySelector('.toc li.active'), s=document.getElementById('sidebar');
+    if(a&&a.offsetTop>s.clientHeight*.75){s.scrollTop=Math.max(0,a.offsetTop-s.clientHeight/3)}
   })();
   (function(){
     /* Arriving from a search result (?hl=words): highlight the words in the text, outside

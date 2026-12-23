@@ -6,7 +6,7 @@ slug: "rejection-sampling"
 permalink: "/rejection-sampling"
 ---
 
-SFT is capped by its demonstrations. The simplest way past that cap needs one extra ingredient: a *checker* that can tell a good response from a bad one. It can be a set of unit tests, a math answer key, or a model trained to score responses. Given a checker, nobody has to write good responses out: the model attempts the task and keeps what works.
+[SFT](sft) is [capped by its demonstrations](sft#what-sft-learns-the-demonstrator). The simplest way past that cap needs one extra ingredient: a *checker* that can tell a good response from a bad one. It can be a set of unit tests, a math answer key, or a model trained to score responses. Given a checker, nobody has to write good responses out: the model attempts the task and keeps what works.
 
 ## The loop
 
@@ -30,6 +30,8 @@ The SFT model answers the discount prompt correctly half the time: $$\pit=(0.5,0
 
 </div>
 
+{% include practice.html notebook="rejection_sampling" exercise="3" functions="keep_passing" %}
+
 ## Expert iteration
 
 The general pattern behind this loop is *expert iteration* ([Anthony, Tian, and Barber 2017](#ref-anthony2017)), which came from game-playing AI. It alternates two roles:
@@ -42,7 +44,7 @@ Each round, the expert starts from a stronger apprentice, so it finds even bette
 
 ## Why it beats SFT
 
--   **The data can be better than any demonstration.** SFT copies a fixed set of responses. Here the checker decides what counts as good, so the training set improves as the model improves. In [the toy experiment on the SFT page](sft#fig:landscape-toy), SFT stops at the demonstrators' $$56\%$$, while this loop reaches $$90\%$$.
+-   **The data can be better than any demonstration.** SFT copies a fixed set of responses. Here the checker decides what counts as good, so the training set improves as the model improves. In [the toy experiment on the SFT page](sft#fig:sft-saturation), SFT stops at the demonstrators' $$56\%$$. Starting from that SFT model, $$200$$ updates of this loop raise the pass rate to $$90\%$$.
 
 -   **The data comes from the model itself.** The model practices on the responses it actually produces, including the prefixes it will actually be in at test time. That removes the train–test mismatch behind [exposure bias](sft#exposure-bias).
 
@@ -50,7 +52,7 @@ Each round, the expert starts from a stronger apprentice, so it finds even bette
 
 -   **How many samples.** $$N$$ between $$4$$ and $$64$$ is typical. A prompt with pass rate $$p$$ yields at least one success with probability $$1-(1-p)^N$$, so larger $$N$$ helps on hard prompts, at a proportional cost in generation.
 
--   **Temperature.** $$1$$ ([Sampling responses for training](generation)); near-greedy samples are near-copies, not worth checking.
+-   **Temperature.** $$1$$ ([Sampling responses for training](training-samples)); near-greedy samples are near-copies, not worth checking.
 
 -   **Which samples to keep.** With a pass/fail checker, keep every passing sample, or at most a few per prompt so that easy prompts do not flood the dataset. With a graded score, keep the best sample per prompt.
 
@@ -68,7 +70,7 @@ Rejection sampling is SFT on the model's own responses that pass a checker. The 
 
 **The vanilla method.** Sample $$N$$ responses per prompt at temperature $$1$$, keep those that pass, fine-tune on them with the SFT loss, repeat.
 
-**Its limits.** It throws away every failed sample, learns nothing from a prompt where all samples fail, and is only as good as its checker. A tool from reinforcement learning, [the policy gradient](policy-gradient), will show exactly what it optimizes and what it misses.
+**Its limits.** It throws away every failed sample, learns nothing from a prompt where all samples fail, and is only as good as its checker. The next chapter builds a tool from reinforcement learning, [the policy gradient](policy-gradient-intro), that shows exactly what rejection sampling optimizes and what it misses, and how to learn from failures too.
 
 ## References
 

@@ -77,6 +77,11 @@ A policy is then just three probabilities that sum to $$1$$, written as a vector
 
 Computing [](#eq:seq-prob) for a response that already exists takes only one forward pass, although the response was written one token at a time. All its tokens are known, and the causal mask of a transformer lets each position see only the tokens before it, so a single pass over prompt and response gives the next-token distribution at every position at once. Scoring known tokens this way is called *teacher forcing*.
 
+{% include practice.html notebook="sft" exercise="3" functions="token_logprobs" %}
+
+<details markdown="1">
+<summary>Show code</summary>
+
 ```python
 # P: prompt length, T: response length, N = P + T, V: vocabulary size
 def compute_response_logp(model, prompt_ids, response_ids):
@@ -95,5 +100,7 @@ def compute_response_logp(model, prompt_ids, response_ids):
     mask[len(prompt_ids) - 1:] = 1                   # 1 on the T response tokens
     return (tok_logp * mask).sum()                   # scalar, eq. (seq-prob)
 ```
+
+</details>
 
 The *mask* keeps only the response tokens: the prompt was given, not written by the model, so its tokens are not actions. The same mask appears in every loss on this site, from [supervised fine-tuning](sft) to the RL methods of later chapters. Note the shift by one: the logits at position $$t$$ predict token $$t+1$$, a frequent source of off-by-one bugs.

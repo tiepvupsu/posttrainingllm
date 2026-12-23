@@ -69,7 +69,10 @@ For top-$$p$$: the two most likely tokens already cover $$0.665+0.245=0.91\ge0.9
 
 </div>
 
-*In code:*
+{% include practice.html notebook="rejection_sampling" exercise="1" functions="apply_temperature" %}
+
+<details markdown="1">
+<summary>Show code</summary>
 
 ```python
 def compute_sampling_probs(z, temperature=1.0, top_k=None, top_p=None):
@@ -104,6 +107,8 @@ temperature=2.0: [0.506 0.307 0.186]
 top_p=0.9:       [0.731 0.269 0.   ]
 top_k=1:         [1. 0. 0.]
 ```
+
+</details>
 
 ## Greedy decoding versus sampling
 

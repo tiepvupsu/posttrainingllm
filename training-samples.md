@@ -2,11 +2,11 @@
 layout: "section"
 lang: "en"
 title: "Sampling responses for training"
-slug: "generation"
-permalink: "/generation"
+slug: "training-samples"
+permalink: "/training-samples"
 ---
 
-Every method after SFT in Part I learns from responses the model writes itself: it keeps the good ones, scores them with a reward, or compares several responses to the same prompt. [Sampling a response](sampling) showed how a response is drawn token by token and how decoding settings change the distribution it comes from. Training adds one rule: the samples must come from $$\pit$$ itself, the distribution whose log-probabilities appear in the loss. Training samples are therefore drawn at temperature $$1$$ with no top-$$k$$ or top-$$p$$, or else the log-probabilities are computed for the modified distribution that was actually sampled. Sampling at temperature $$1$$ also gives the variety that learning needs: greedy decoding writes the same response every time, so there would be nothing to compare and nothing new to reinforce.
+[SFT](sft) learns from responses written by someone else. Almost every later method in Part I learns from responses the model writes itself: it keeps the good ones, scores them with a reward, or compares several responses to the same prompt. [Sampling a response](sampling) showed how a response is drawn token by token and how decoding settings change the distribution it comes from. Training adds one rule: the samples must come from $$\pit$$ itself, the distribution whose log-probabilities appear in the loss. Training samples are therefore drawn at temperature $$1$$ with no top-$$k$$ or top-$$p$$, or else the log-probabilities are computed for the modified distribution that was actually sampled. Sampling at temperature $$1$$ also gives the variety that learning needs: greedy decoding writes the same response every time, so there would be nothing to compare and nothing new to reinforce.
 
 Once drawn, a response is scored by teacher forcing in [one forward pass](next-token#estimate-response-log-probability-from-one-forward-pass), so the model that generates and the model that computes gradients need not be the same program. That is convenient, but it has a cost, described next. After that, the length limit changes what some samples mean.
 

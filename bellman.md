@@ -77,7 +77,7 @@ $$
 \delta_t=r_t+\gamma V(s_{t+1})-V(s_t). \label{eq:td-error}
 $$
 
--   **It trains the critic.** By [](#eq:bellman-v), $$\delta_t$$ averages to zero when $$V=V^\pi$$. So a learned value $$V_\psi$$ is trained by moving $$V_\psi(s_t)$$ toward $$r_t+\gamma V_\psi(s_{t+1})$$: the same "old estimate plus step size times error" update as [the running average](bandit#eq:incremental).
+-   **It trains the critic.** By [](#eq:bellman-v), $$\delta_t$$ averages to zero when $$V=V^\pi$$. So a learned value $$V_\psi$$ is trained by moving $$V_\psi(s_t)$$ toward $$r_t+\gamma V_\psi(s_{t+1})$$: the same "old estimate plus step size times error" update as [the running average](exploration#eq:incremental).
 -   **It estimates the advantage.** With the true $$V^\pi$$, $$\E[\delta_t\given s_t,a_t]=r+\gamma\E[V^\pi(s_{t+1})]-V^\pi(s_t)=Q^\pi(s_t,a_t)-V^\pi(s_t)=A^\pi(s_t,a_t)$$. When writing a response, with no reward until the end and $$\gamma=1$$, $$\delta_t=V(s_{t+1})-V(s_t)$$, which is exactly [the per-token advantage](values#eq:token-adv).
 
 <div class="example" markdown="1">

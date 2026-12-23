@@ -6,7 +6,7 @@ slug: "rs-policy-gradient"
 permalink: "/rs-policy-gradient"
 ---
 
-Seen through [the policy gradient](policy-gradient) and [baselines](pg-baselines), the loop of [rejection sampling](rejection-sampling) turns out to be REINFORCE with no baseline. This page shows the match, what it implies across many prompts, and what rejection sampling leaves on the table.
+Seen through [the policy gradient](policy-gradient) and [baselines](pg-baselines), the loop of [rejection sampling](rejection-sampling) (sample, keep what passes, fine-tune on it) turns out to be REINFORCE with no baseline. This page shows the match, what it implies across many prompts, and what rejection sampling leaves on the table.
 
 ## The same computation, written two ways
 
@@ -46,6 +46,8 @@ where the *indicator* $$\1[R=1]$$ is $$1$$ if the sample passes and $$0$$ otherw
 </div>
 
 So rejection sampling climbs the right objective: it raises the pass rate, prompt by prompt.
+
+{% include practice.html notebook="policy_gradient" exercise="6" functions="reinforce_loss, filtered_sft_loss" %}
 
 ## Many prompts: two ways to average
 

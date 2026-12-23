@@ -53,6 +53,8 @@ A KL is an average under its first distribution, and in practice an average can 
 
 The other directions are possible but expensive: estimating $$\KL(\pi_{\text{ref}}\,\Vert\,\pit)$$ from the policy's samples needs an [importance weight](many-prompts#evaluating-one-policy-with-anothers-samples) $$\pi_{\text{ref}}/\pit$$ on each sample, which is noisy when the two differ.
 
+{% include practice.html notebook="kl_penalty" exercise="1" functions="forward_reverse_kl" %}
+
 <div class="keyidea" markdown="1">
 
 **Key idea**

@@ -7,7 +7,10 @@ layout: null
 {%- endcomment -%}
 {%- assign out = "" | split: "" -%}
 {%- for pg in site.pages -%}{%- if pg.layout == "section" -%}
-{%- assign html = pg.content | markdownify | split: '<h2 id="references"' | first -%}
+{%- comment -%} pg.content may still hold unrendered practice.html includes: drop them. {%- endcomment -%}
+{%- assign bits = pg.content | split: "{% include practice.html" -%}{%- assign src = bits | first -%}
+{%- for b in bits offset: 1 -%}{%- assign rest = b | split: '" %' | shift | join: '" %' | slice: 1, 1000000 -%}{%- assign src = src | append: rest -%}{%- endfor -%}
+{%- assign html = src | markdownify | split: '<h2 id="references"' | first -%}
 {%- assign chunks = html | split: "<h2 " -%}
 {%- for chunk in chunks -%}
   {%- if forloop.first -%}

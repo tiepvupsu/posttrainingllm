@@ -43,6 +43,8 @@ With no checker, take the most common of $$N$$ answers sampled from $$(0.5,0.3,0
 
 </div>
 
+{% include practice.html notebook="rejection_sampling" exercise="2" functions="pass_at_k" %}
+
 ## What the comparison says about RL
 
 The left panel of [the toy experiment's figure](distillation#fig:landscape-bon) shows pass@$$N$$ for the SFT and RL policies. The SFT model's best-of-$$8$$ ($$0.998$$) is *higher* than the RL model's single-sample pass rate ($$0.91$$). The discount prompt says the same: the SFT model can already produce the right answer half the time; RL mostly makes it produce that answer *first*.
@@ -51,7 +53,7 @@ This is at the center of a live research question: RL with verifiable rewards la
 
 ## With a learned scorer: the winner's curse
 
-When the scorer is a reward model rather than a verifier, best-of-$$N$$ has a subtler problem. The reward model's score is the true quality plus an error. Taking the *maximum* of $$N$$ noisy scores selects not only for quality but also for large errors: the same upward bias as [picking the best average](bandit#estimating-an-arms-mean).
+When the scorer is a reward model rather than a verifier, best-of-$$N$$ has a subtler problem. The reward model's score is the true quality plus an error. Taking the *maximum* of $$N$$ noisy scores selects not only for quality but also for large errors: the same upward bias as [picking the best average](exploration#estimating-an-arms-mean).
 
 <div class="example" markdown="1">
 

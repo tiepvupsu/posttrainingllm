@@ -59,22 +59,22 @@ The symbols used on this site, with where each is defined. The same letters mean
 |:--|:--|:--|
 | $$\mathcal D$$ | a dataset of (prompt, response) pairs | [Supervised fine-tuning](sft#the-loss) |
 | $$\mathcal L(\theta)$$ | a loss to minimize; $$\mathcal L_{\text{SFT}}$$ is the SFT loss, and a policy gradient is implemented as a [surrogate loss](pg-implement#eq:pg-loss) | [Supervised fine-tuning](sft#the-loss) |
-| $$R(s_0,\bm a)$$ | the reward of response $$\bm a$$ to prompt $$s_0$$: a score from a checker, a person or a learned model | [Three kinds of signal](landscape#three-kinds-of-signal) |
+| $$R(s_0,\bm a)$$ | the reward of response $$\bm a$$ to prompt $$s_0$$: a score from a checker, a person or a learned model | [Three kinds of signal](sft-and-rejection-sampling#three-kinds-of-signal) |
 | $$J(\pi)$$ | a policy's expected reward, averaged over prompts and its responses; in Part II, its expected [return](pg-derive#the-goal) | [Supervised fine-tuning](sft#prop:sft-ceiling) |
 
 ## Rewards and policy gradients
 
 | Symbol | Meaning | Defined in |
 |:--|:--|:--|
-| $$\mu_a$$, $$\mu(s,a)$$ | the mean reward of action (answer) $$a$$, in state $$s$$ | [The bandit view](bandit#the-setting) |
-| $$\mathrm{Reg}$$, $$\Delta_a$$ | regret: reward lost relative to always choosing the best action; $$\Delta_a$$ is the gap of action $$a$$ | [The bandit view](bandit#learning-while-earning) |
+| $$\mu_a$$, $$\mu(s,a)$$ | the mean reward of action (answer) $$a$$, in state $$s$$ | [When the reward is noisy](policy-gradient#when-the-reward-is-noisy) |
+| $$\mathrm{Reg}$$, $$\Delta_a$$ | regret: reward lost relative to always choosing the best action; $$\Delta_a$$ is the gap of action $$a$$ | [Exploration](exploration#learning-while-earning) |
 | $$\grad\log\pit(a)$$ | the *score*: the gradient of a log-probability | [The policy gradient](policy-gradient#lem:score) |
 | $$b$$, $$b(s)$$ | a baseline subtracted from the reward; [$$b(s_t)$$](state-baselines#eq:pg-baseline) may depend on the state | [Baselines](pg-baselines) |
 | $$\eta$$ | a step size (learning rate) | [Baselines](pg-baselines#eq:gradient-bandit) |
 | $$\pi_b$$ | the *behavior policy* that produced the samples: a logging system, or a sampler that differs from the trainer | [Many prompts](many-prompts#evaluating-one-policy-with-anothers-samples) |
 | $$d(s)$$ | the distribution states (prompts) are drawn from | [Many prompts](many-prompts#the-contextual-bandit) |
 
-## RL with a KL penalty
+## Staying close to the starting model
 
 | Symbol | Meaning | Defined in |
 |:--|:--|:--|
@@ -83,6 +83,11 @@ The symbols used on this site, with where each is defined. The same letters mean
 | $$k_1$$, $$k_3$$ | two per-token estimators of the KL to the reference | [Estimating the KL](kl-estimators#eq:k1k3) |
 | $$\tilde R$$ | the KL-shaped reward $$R-\beta\sum_tk_1$$ | [The basic RL loop](basic-loop#eq:shaped-reward) |
 | $$\hat A$$ | an advantage: how much better a sample did than its baseline | [The basic RL loop](basic-loop#the-loop) |
+
+## GRPO
+
+| Symbol | Meaning | Defined in |
+|:--|:--|:--|
 | $$G$$, $$\bar R$$, $$\hat\sigma$$ | group size, and the mean and standard deviation of a group's rewards | [GRPO](grpo#what-grpo-changes-in-the-loop) |
 | $$\pi_{\theta_{\text{old}}}$$, $$\epsilon$$ | the policy that generated a batch, and the clip range of the ratio $$\pit/\pi_{\theta_{\text{old}}}$$ | [GRPO](grpo#reusing-a-batch-the-ratio-and-the-clip) |
 
