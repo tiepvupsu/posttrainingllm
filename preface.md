@@ -7,27 +7,33 @@ slug: "preface"
 permalink: "/"
 ---
 
-Ten years ago, deep learning was still a green field. I was wrapping up my PhD and starting to look for a job, so I decided to review my machine learning knowledge and dig deeper into the intuition behind each algorithm. I found that the best way to learn something was to write it up and share it. At the time, machine learning was still new to most engineers and students in Vietnam, so I wrote in Vietnamese, for friends and students who lacked a reliable source to learn from.
+Ten years ago, I started a blog to teach myself machine learning by writing it up. I wrote in Vietnamese, for friends and students who had no reliable source to learn from. *Machine Learning cơ bản*{:lang="vi"} grew far beyond that. It became a common reference in machine learning courses at Vietnamese universities, it grew into a book, and its Facebook group now has more than 140,000 members.
 
-My style was simple: build up from simple algorithms to more complex ones. For each algorithm I started from a problem and connected it to what I had already written. I explained how a new technique could do better and the intuition behind it, then proved it mathematically, and finally showed a working example with code.
+Then came a job, a family, and ten years in which transformers, diffusion models, ChatGPT and AI agents completely changed the field. I never found the time to continue writing. This site is the old habit again, on the topic that attracts me most today: *post-training*, the small amount of training that turns a raw language model into a useful one.
 
-The blog, *Machine Learning cơ bản*{:lang="vi"}, became popular far beyond my expectations and a common reference in machine learning courses at Vietnamese universities. The Facebook group I created now has more than 140,000 members, Vietnamese from all over the world, and the book that grew out of the blog is still an entry point for thousands of students and engineers.
+## Who this site is for
 
-I graduated, got a job and got married. I then chose to prioritize my first full-time job and my family, and never got a chance to continue writing. During that time, the blog kept receiving more and more attention, and the group I created is still active today, with all kinds of ML and AI topics discussed.
+This site is for readers who know basic machine learning, probability and some Python, and who want to understand post-training from first principles, not just run it. You do not need to know reinforcement learning. By the end of each chapter, you should be able to derive its methods, explain why they work and where they fail, and run them on a small model.
 
-In those ten years, transformers, diffusion models, ChatGPT and AI agents arrived and completely changed the field and the way we learn and work. Machine learning has been at the center of my own career: first as a computer vision research engineer at [Helm.ai](https://helm.ai/), then building large-scale models for display ads at Google, and now at Uber, where I build models for many of the Marketplace optimization problems. My jobs have not directly required knowledge of LLMs, but I have kept reading about how everything is built and fine-tuned from a gigantic pretrained model. My passion for math and machine learning has not changed since college.
+## Why post-training
 
-The family of techniques that attracts me most is post-training. A small amount of training after pretraining, and in particular a little reinforcement learning, changes how a huge model behaves, and can take it beyond the demonstrations it was given. The algorithms also form a natural staircase of complexity, from fine-tuning on examples to policy gradients, PPO and GRPO, that breaks into well-defined chapters. That is exactly the shape *Machine Learning cơ bản*{:lang="vi"} was written in.
+Post-training has a surprising amount of power for its size. A little training after pretraining, and in particular a little reinforcement learning, changes how a huge model behaves and can take it beyond the examples it was shown.
 
-What changed is how fast one person can learn. With AI agents, it is easier than ever to enter a new field, as long as you know how to ask. This site was written that way. I start with a question and ask an AI to explain it, then keep asking follow-up questions until everything is clear. When an answer needs something that deserves its own explanation, I put that explanation before the current page, so the pages follow one flow and leave no gaps. AI also helps me write, order the material, and handle the logistics of building this site. My main job is to ask the right questions. Knowing which questions to ask seems as important as knowing the answers, maybe more. I have no excuse left.
+It is also a pleasure to learn. The algorithms form a natural staircase, from fine-tuning on examples to policy gradients, PPO and GRPO, where each step fixes a problem left by the one before. That is the shape *Machine Learning cơ bản*{:lang="vi"} was written in, and this site keeps its style: start from a problem, connect it to what came before, build the intuition for a fix, prove it, and end with code you can run.
 
-This time I am writing in English, for three reasons. Vietnamese students and engineers read English much better than they did ten years ago. Many of the new concepts are hard to translate, and a translation could make them harder to follow. And I would like this site to reach more people around the world.
+## How it was written
 
-So this site is the old habit again: learning a field by writing it up and sharing it. Its main purpose is simple: to share what I have learned. It follows the same style as the blog: each method starts from a problem, connects to what came before, explains the intuition behind the fix, proves it, and ends with code you can run.
+I have spent my career in machine learning, in computer vision at [Helm.ai](https://helm.ai/), then in ads at Google and marketplace optimization at Uber, but not on language models. I learned this material by writing this site, so the questions that confused me are still fresh, and the pages try to answer them in the order they came up.
+
+I learned it with AI. I start with a question, ask an AI to explain, and keep asking until everything is clear. When an answer needs something that deserves its own explanation, I put that explanation first, so the pages leave no gaps. AI also helps me write, order the material and build the site. I follow every derivation and run every notebook myself, and any mistakes that remain are mine.
+
+I write in English this time, so that the site can reach more people and stay close to the terms the field uses.
+
+It has never been easier for one person to enter a new field, as long as they know how to ask. Knowing which questions to ask seems as important as knowing the answers, maybe more. I have no excuse left.
 
 ## How to read this site
 
-The site follows a single prompt through post-training methods, from the simplest to more advanced ones. Read the pages in order, because each builds on the ones before it. New chapters are added as they are finished.
+The site follows a single prompt through post-training methods, from the simplest to more advanced ones. If you are new to the topic, read the pages in order, because each builds on the ones before it. If you already know some of it, start anywhere: each page links back to the ideas it uses. New chapters are added as they are finished.
 
 [Before You Start](intro) covers the basics that every later page uses: tokens, sampling, cross-entropy and KL, and estimates from samples. Even if these are familiar, skim it first for the notation and the running example.
 
