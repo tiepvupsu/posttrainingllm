@@ -8,5 +8,6 @@ and the README files are licensed under Creative Commons Attribution-NonCommerci
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 Code: all source code, including the code snippets shown on the pages and the site's layouts,
-includes, scripts and CSS (_layouts/, _includes/, assets/css/), is licensed under the MIT
+includes, scripts and CSS (_layouts/, _includes/, assets/css/), and the practice notebooks
+and their helpers (notebooks/), is licensed under the MIT
 License. See LICENSE-CODE.

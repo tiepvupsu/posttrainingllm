@@ -49,7 +49,7 @@ $$
 
 Language models are trained by minimizing the average of $$-\log q(a)$$ over the next tokens $$a$$ in the data: the *negative log-likelihood*. For one position, the data distribution is a one-hot vector on the true token, and $$-\log q(a)$$ is exactly the cross-entropy between that vector and the model’s softmax. Averaged over the data, it is $$\mathrm{CE}(p_{\text{data}},\pit)$$. Since $$H(p_{\text{data}})$$ does not depend on $$\theta$$, [](#eq:ce-kl) says that minimizing the negative log-likelihood is the same as minimizing $$\KL(p_{\text{data}}\,\|\,\pit)$$: pulling the model toward the data distribution. Pretraining does this on documents; [supervised fine-tuning](sft) does it on chosen responses, and inherits both its strength and its ceiling from this fact.
 
-The two directions of KL differ. That asymmetry matters throughout this site: supervised training minimizes $$\KL(p_{\text{data}}\,\|\,\pit)$$, while the penalty that keeps an RL-trained model close to its starting point is $$\KL(\pit\,\|\,\pi_{\text{ref}})$$, with the model first. [Forward versus reverse KL](forward-reverse-kl) explains why the order matters.
+The two directions of KL differ. That asymmetry matters throughout this site: supervised training minimizes $$\KL(p_{\text{data}}\,\|\,\pit)$$, while the penalty that keeps an RL-trained model close to its starting point is $$\KL(\pit\,\|\,\pi_{\text{ref}})$$, with the model first. 
 
 ## KL between two models, token by token
 
@@ -72,4 +72,4 @@ $$
 \end{aligned}
 $$
 
-Each term is computable from two forward passes, one through each model, over a sampled response. [Estimating the KL from samples](kl-estimators) turns this into the estimators used in practice.
+Each term is computable from two forward passes, one through each model, over a sampled response. 

@@ -36,7 +36,7 @@ A pretrained model writes fluent, human-like text, but it was trained to continu
 
 ## Post-training makes it useful
 
-*Post-training* is everything done to a model after pretraining to make it useful: answer in a chat format and stop, follow instructions, prefer correct and helpful answers, refuse harmful requests, and work through hard problems step by step before answering. It teaches the model little new knowledge. It mostly changes which of the continuations the model can already write it prefers.
+*Post-training* is everything done to a model after pretraining to make it useful: answer in a chat format and stop, follow instructions, prefer correct and helpful answers, refuse harmful requests, work through hard problems step by step before answering, and use tools, such as searching the web or running code. It teaches the model little new knowledge. It mostly changes which of the continuations the model can already write it prefers.
 
 The methods differ in what they learn from. The simplest shows the model good responses and trains it to imitate them. Many of the most powerful ones are forms of *reinforcement learning* (RL): the model writes responses, each response gets a score called a *reward* (by human or by another model), and post-training makes high-reward responses more likely.
 

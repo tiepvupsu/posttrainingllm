@@ -69,7 +69,10 @@ For top-$$p$$: the two most likely tokens already cover $$0.665+0.245=0.91\ge0.9
 
 </div>
 
-*In code:*
+{% include practice.html notebook="rejection_sampling" exercise="1" functions="apply_temperature" %}
+
+<details markdown="1">
+<summary>Show code</summary>
 
 ```python
 def compute_sampling_probs(z, temperature=1.0, top_k=None, top_p=None):
@@ -105,6 +108,8 @@ top_p=0.9:       [0.731 0.269 0.   ]
 top_k=1:         [1. 0. 0.]
 ```
 
+</details>
+
 ## Greedy decoding versus sampling
 
 Greedy decoding takes the most likely token at every step. This gives a repeatable answer, though not necessarily the most likely response as a whole. It suits tasks where consistency matters more than variety, such as evaluation on single-answer questions or extracting fields from a document. Chat assistants usually sample instead, which is why the same prompt can get different responses.
@@ -114,5 +119,7 @@ For learning, greedy decoding is useless, for two reasons:
 -   **No variety, no signal.** Methods that learn from the model’s own attempts compare several of them, keeping the good ones or pushing the better ones up. Greedy decoding returns the same response every time: if it passes, every attempt passes; if it fails, every attempt fails. There is nothing to compare.
 
 -   **No exploration.** A better answer that the model gives with probability $$0.3$$ is never produced greedily, so it can never be reinforced.
+
+So when a model generates responses for its own training, the default is plain sampling: temperature $$1$$, with no top-$$k$$ or top-$$p$$. The responses then come from $$\pit$$ itself, the same distribution whose log-probabilities the training loss uses. [Rejection sampling](rejection-sampling#sample-at-temperature-1) shows what goes wrong otherwise.
 
 How much variety sampling can produce is measured by the *entropy* of the next-token distribution ([Entropy, cross-entropy, and KL](entropy-kl#definitions)). Entropy is high when the probability is spread over many tokens, and close to zero when almost all of it sits on one token. It is worth monitoring during training: if it drops close to zero, sampling behaves almost like greedy decoding, the attempts look alike, and learning stalls.

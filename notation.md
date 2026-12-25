@@ -58,70 +58,75 @@ The symbols used on this site, with where each is defined. The same letters mean
 | Symbol | Meaning | Defined in |
 |:--|:--|:--|
 | $$\mathcal D$$ | a dataset of (prompt, response) pairs | [Supervised fine-tuning](sft#the-loss) |
-| $$\mathcal L(\theta)$$ | a loss to minimize; $$\mathcal L_{\text{SFT}}$$ is the SFT loss, and a policy gradient is implemented as a [surrogate loss](pg-implement#eq:pg-loss) | [Supervised fine-tuning](sft#the-loss) |
-| $$R(s_0,\bm a)$$ | the reward of response $$\bm a$$ to prompt $$s_0$$: a score from a checker, a person or a learned model | [Three kinds of signal](landscape#three-kinds-of-signal) |
-| $$J(\pi)$$ | a policy's expected reward, averaged over prompts and its responses; in Part II, its expected [return](pg-derive#the-goal) | [Supervised fine-tuning](sft#prop:sft-ceiling) |
+| $$\mathcal L(\theta)$$ | a loss to minimize; $$\mathcal L_{\text{SFT}}$$ is the SFT loss, and a policy gradient is implemented as a surrogate loss | [Supervised fine-tuning](sft#the-loss) |
+| $$R(s_0,\bm a)$$ | the reward of response $$\bm a$$ to prompt $$s_0$$: a score from a checker, a person or a learned model | [Three kinds of signal](sft-and-rejection-sampling#three-kinds-of-signal) |
+| $$J(\pi)$$ | a policy's expected reward, averaged over prompts and its responses; in Part II, its expected return | [Supervised fine-tuning](sft#prop:sft-ceiling) |
 
 ## Rewards and policy gradients
 
 | Symbol | Meaning | Defined in |
 |:--|:--|:--|
-| $$\mu_a$$, $$\mu(s,a)$$ | the mean reward of action (answer) $$a$$, in state $$s$$ | [The bandit view](bandit#the-setting) |
-| $$\mathrm{Reg}$$, $$\Delta_a$$ | regret: reward lost relative to always choosing the best action; $$\Delta_a$$ is the gap of action $$a$$ | [The bandit view](bandit#learning-while-earning) |
-| $$\grad\log\pit(a)$$ | the *score*: the gradient of a log-probability | [The policy gradient](policy-gradient#lem:score) |
-| $$b$$, $$b(s)$$ | a baseline subtracted from the reward; [$$b(s_t)$$](state-baselines#eq:pg-baseline) may depend on the state | [Baselines](pg-baselines) |
-| $$\eta$$ | a step size (learning rate) | [Baselines](pg-baselines#eq:gradient-bandit) |
-| $$\pi_b$$ | the *behavior policy* that produced the samples: a logging system, or a sampler that differs from the trainer | [Many prompts](many-prompts#evaluating-one-policy-with-anothers-samples) |
-| $$d(s)$$ | the distribution states (prompts) are drawn from | [Many prompts](many-prompts#the-contextual-bandit) |
+| $$\mu_a$$, $$\mu(s,a)$$ | the mean reward of action (answer) $$a$$, in state $$s$$ |  |
+| $$\mathrm{Reg}$$, $$\Delta_a$$ | regret: reward lost relative to always choosing the best action; $$\Delta_a$$ is the gap of action $$a$$ |  |
+| $$\grad\log\pit(a)$$ | the *score*: the gradient of a log-probability |  |
+| $$b$$, $$b(s)$$ | a baseline subtracted from the reward; $$b(s_t)$$ may depend on the state |  |
+| $$\eta$$ | a step size (learning rate) |  |
+| $$\pi_b$$ | the *behavior policy* that produced the samples: a logging system, or a sampler that differs from the trainer |  |
+| $$d(s)$$ | the distribution states (prompts) are drawn from |  |
 
-## RL with a KL penalty
+## Staying close to the starting model
 
 | Symbol | Meaning | Defined in |
 |:--|:--|:--|
-| $$\beta$$ | the KL coefficient: the price of one nat of drift, in units of reward | [The KL-regularized objective](kl-objective#eq:kl-rl) |
-| $$\pi^\star$$, $$Z(s_0)$$ | the optimal KL-regularized policy, and its normalizer | [Where the objective ends up](kl-optimum#prop:kl-optimum) |
-| $$k_1$$, $$k_3$$ | two per-token estimators of the KL to the reference | [Estimating the KL](kl-estimators#eq:k1k3) |
-| $$\tilde R$$ | the KL-shaped reward $$R-\beta\sum_tk_1$$ | [The basic RL loop](basic-loop#eq:shaped-reward) |
-| $$\hat A$$ | an advantage: how much better a sample did than its baseline | [The basic RL loop](basic-loop#the-loop) |
-| $$G$$, $$\bar R$$, $$\hat\sigma$$ | group size, and the mean and standard deviation of a group's rewards | [GRPO](grpo#what-grpo-changes-in-the-loop) |
-| $$\pi_{\theta_{\text{old}}}$$, $$\epsilon$$ | the policy that generated a batch, and the clip range of the ratio $$\pit/\pi_{\theta_{\text{old}}}$$ | [GRPO](grpo#reusing-a-batch-the-ratio-and-the-clip) |
+| $$\beta$$ | the KL coefficient: the price of one nat of drift, in units of reward |  |
+| $$\pi^\star$$, $$Z(s_0)$$ | the optimal KL-regularized policy, and its normalizer |  |
+| $$k_1$$, $$k_3$$ | two per-token estimators of the KL to the reference |  |
+| $$\tilde R$$ | the KL-shaped reward $$R-\beta\sum_tk_1$$ |  |
+| $$\hat A$$ | an advantage: how much better a sample did than its baseline |  |
+
+## GRPO
+
+| Symbol | Meaning | Defined in |
+|:--|:--|:--|
+| $$G$$, $$\bar R$$, $$\hat\sigma$$ | group size, and the mean and standard deviation of a group's rewards |  |
+| $$\pi_{\theta_{\text{old}}}$$, $$\epsilon$$ | the policy that generated a batch, and the clip range of the ratio $$\pit/\pi_{\theta_{\text{old}}}$$ |  |
 
 ## Preferences
 
 | Symbol | Meaning | Defined in |
 |:--|:--|:--|
-| $$r_\phi$$ | a reward model with parameters $$\phi$$, learned from comparisons | [The reward model](reward-model#what-the-reward-model-is) |
-| $$\bm a_w$$, $$\bm a_l$$ | the preferred ("winning") and the other ("losing") response of a comparison | [The reward model](reward-model#what-the-reward-model-is) |
-| $$\sigma$$ | the logistic sigmoid, $$1/(1+e^{-x})$$ | [The reward model](reward-model#eq:sigmoid) |
-| $$\hat r_\theta$$ | DPO's implicit reward, $$\beta\log(\pit/\pi_{\text{ref}})$$ | [DPO](dpo#the-derivation) |
-| $$V_\psi$$ | a critic: predicts the reward from a partial response | [The cost of RLHF](rlhf-cost#the-cast) |
-| $$\pi_{\text{teacher}}$$ | the strong model a student is distilled from | [Distillation](distillation) |
-| pass@$$N$$ | the probability that at least one of $$N$$ samples is correct | [Best-of-N](best-of-n#eq:pass-at-n) |
+| $$r_\phi$$ | a reward model with parameters $$\phi$$, learned from comparisons |  |
+| $$\bm a_w$$, $$\bm a_l$$ | the preferred ("winning") and the other ("losing") response of a comparison |  |
+| $$\sigma$$ | the logistic sigmoid, $$1/(1+e^{-x})$$ |  |
+| $$\hat r_\theta$$ | DPO's implicit reward, $$\beta\log(\pit/\pi_{\text{ref}})$$ |  |
+| $$V_\psi$$ | a critic: predicts the reward from a partial response |  |
+| $$\pi_{\text{teacher}}$$ | the strong model a student is distilled from |  |
+| pass@$$N$$ | the probability that at least one of $$N$$ samples is correct |  |
 
 ## Many steps
 
 | Symbol | Meaning | Defined in |
 |:--|:--|:--|
-| $$\tau$$ | a trajectory: the states, actions and rewards of one episode | [The MDP](mdp#the-agentenvironment-loop) |
-| $$P(s'\given s,a)$$, $$\rho_0$$ | the transition distribution, and the distribution of the first state | [The MDP](mdp#def:mdp) |
-| $$r_t$$ | the reward at step $$t$$ | [The MDP](mdp#the-agentenvironment-loop) |
-| $$\gamma$$ | the discount | [Return](return#the-return) |
-| $$R(\tau)$$, $$\hat R_t$$ | the return of a trajectory, and the reward-to-go from step $$t$$ | [Return](return#eq:rtg) |
-| $$V^\pi$$, $$Q^\pi$$, $$A^\pi$$ | state value, action value and advantage | [Values](values#three-definitions) |
-| $$\delta_t$$ | the TD error $$r_t+\gamma V(s_{t+1})-V(s_t)$$ | [The Bellman equation](bellman#eq:td-error) |
-| $$\Phi_t$$ | the weight on the score of $$a_t$$ in a policy gradient | [All weights aim at the advantage](advantage-forms#eq:pg-general) |
+| $$\tau$$ | a trajectory: the states, actions and rewards of one episode |  |
+| $$P(s'\given s,a)$$, $$\rho_0$$ | the transition distribution, and the distribution of the first state |  |
+| $$r_t$$ | the reward at step $$t$$ |  |
+| $$\gamma$$ | the discount |  |
+| $$R(\tau)$$, $$\hat R_t$$ | the return of a trajectory, and the reward-to-go from step $$t$$ |  |
+| $$V^\pi$$, $$Q^\pi$$, $$A^\pi$$ | state value, action value and advantage |  |
+| $$\delta_t$$ | the TD error $$r_t+\gamma V(s_{t+1})-V(s_t)$$ |  |
+| $$\Phi_t$$ | the weight on the score of $$a_t$$ in a policy gradient |  |
 
 ## Critics and trust regions
 
 | Symbol | Meaning | Defined in |
 |:--|:--|:--|
-| $$y_t$$, $$y^{(n)}_t$$ | a critic's regression target, and the $$n$$-step target | [Training the critic](critic-targets#eq:nstep) |
-| $$\lambda$$ | the GAE parameter: how much the advantage trusts the critic | [GAE](gae#eq:gae) |
-| $$\text{end}_t$$ | $$1$$ if the episode terminated at step $$t$$ | [The actor–critic loop](a2c#the-algorithm) |
-| $$\rho_t$$ | the ratio $$\pit(a_t\given s_t)/\pi_{\theta_{\text{old}}}(a_t\given s_t)$$ | [Step size](step-size#eq:surrogate) |
-| $$L_\pi(\pi')$$ | the surrogate objective | [Step size](step-size#eq:surrogate) |
-| $$F$$ | the Fisher information matrix | [Natural gradient and TRPO](trpo#eq:kl-fisher) |
-| $$\bar\rho_t$$, $$c$$ | a truncated importance weight $$\min(\rho_t,c)$$ and its cap | [Truncated importance weights](truncated-is#eq:truncated-is) |
-| $$\pi_{\text{prox}}$$ | the trainer's policy just before an update, used for the clip | [Asynchronous RL](async-rl#which-policy-is-old) |
+| $$y_t$$, $$y^{(n)}_t$$ | a critic's regression target, and the $$n$$-step target |  |
+| $$\lambda$$ | the GAE parameter: how much the advantage trusts the critic |  |
+| $$\text{end}_t$$ | $$1$$ if the episode terminated at step $$t$$ |  |
+| $$\rho_t$$ | the ratio $$\pit(a_t\given s_t)/\pi_{\theta_{\text{old}}}(a_t\given s_t)$$ |  |
+| $$L_\pi(\pi')$$ | the surrogate objective |  |
+| $$F$$ | the Fisher information matrix |  |
+| $$\bar\rho_t$$, $$c$$ | a truncated importance weight $$\min(\rho_t,c)$$ and its cap |  |
+| $$\pi_{\text{prox}}$$ | the trainer's policy just before an update, used for the clip |  |
 
 Logarithms are natural logarithms, so entropy, cross-entropy and KL are in nats. A few letters are reused locally, and each page says which meaning it uses: $$p$$ is a generic distribution on [Entropy, cross-entropy, and KL](entropy-kl), a success rate on the estimation pages, and the top-$$p$$ threshold when sampling; $$\sigma$$ is a standard deviation, or the sigmoid where a page says so; and $$\rho_t$$ is an importance ratio, while $$\rho_0$$ is the distribution of the first state. Other letters keep one meaning: $$T$$ is always a length, $$\tau$$ a trajectory and $$\kappa$$ a temperature.

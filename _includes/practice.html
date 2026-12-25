@@ -1,0 +1,10 @@
+{%- comment -%}
+  A "Try it yourself" line: links one exercise of a practice notebook, and its solution.
+    notebook   file name in notebooks/ without .ipynb: sft, rejection_sampling, policy_gradient, kl_penalty, grpo
+    exercise   exercise number in that notebook
+    functions  what the reader writes, separated by ", "
+  /blob/HEAD/ follows the repository's default branch.
+{%- endcomment -%}
+{%- assign repo = site.repo_url | append: "/blob/HEAD/notebooks/" -%}
+{%- assign fns = include.functions | split: ", " -%}
+<p class="practice"><strong>Try it yourself.</strong> Write {% for f in fns %}<code>{{ f }}</code>{% if forloop.last == false %}{% if forloop.rindex == 2 %} and {% else %}, {% endif %}{% endif %}{% endfor %}: <a href="{{ repo }}{{ include.notebook }}.ipynb">exercise {{ include.exercise }} in the notebook</a> · <a href="{{ repo }}solutions/{{ include.notebook }}.ipynb">solution</a></p>
