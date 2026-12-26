@@ -72,5 +72,42 @@
     "slug": "sft-and-rejection-sampling-summary"
    }
   ]
+ },
+ {
+  "number": 3,
+  "part": "Part I: Post-training methods",
+  "title": "The Policy Gradient",
+  "sections": [
+   {
+    "number": "2",
+    "title": "Introduction",
+    "slug": "policy-gradient-intro"
+   },
+   {
+    "number": "2.1",
+    "title": "Policy Gradient",
+    "slug": "policy-gradient"
+   },
+   {
+    "number": "2.2",
+    "title": "Baselines",
+    "slug": "baselines"
+   },
+   {
+    "number": "2.3",
+    "title": "Exploration: learning only from what you sample",
+    "slug": "exploration"
+   },
+   {
+    "number": "2.4",
+    "title": "Many prompts: contextual bandits",
+    "slug": "many-prompts"
+   },
+   {
+    "number": "2.5",
+    "title": "Summary",
+    "slug": "policy-gradient-summary"
+   }
+  ]
  }
 ]

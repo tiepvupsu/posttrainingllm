@@ -31,6 +31,7 @@ a:hover { text-decoration: underline; }
 
 .brand { display: block; text-align: center; color: var(--ink); margin: 0 .2rem 1.1rem; }
 .brand:hover { text-decoration: none; }
+.brand-logo { display: block; width: 3rem; height: 3rem; margin: 0 auto .6rem; }
 .brand-title { display: block; font-family: var(--serif); font-size: 1.3rem; line-height: 1.25; font-weight: 600; }
 .brand-sub { display: block; margin-top: .35rem; color: var(--muted); font-size: .78rem; line-height: 1.35; }
 

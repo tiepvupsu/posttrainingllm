@@ -60,14 +60,30 @@ Generating a response to a prompt is drawing one sample from the policy conditio
 
 **Step by step: the law of large numbers from Chebyshev's inequality**
 
-1. **The sample mean is centered on $$\mu$$.** $$\E[\bar X_n]=\frac1n\sum_i\E[X_i]=\mu$$.
-2. **Its variance shrinks like $$1/n$$.** For independent draws, variances add: $$\Var(\bar X_n)=\frac1{n^2}\sum_i\Var(X_i)=\sigma^2/n$$.
-3. **Chebyshev's inequality.** For any random variable $$Y$$ with mean $$m$$, $$\Pr(\vert Y-m\vert\ge\varepsilon)\le\Var(Y)/\varepsilon^2$$. The event $$\vert Y-m\vert\ge\varepsilon$$ means $$(Y-m)^2/\varepsilon^2\ge1$$, so its probability is at most $$\E[(Y-m)^2]/\varepsilon^2$$.
+1. **The sample mean is centered on $$\mu$$.**
+
+   $$
+   \E[\bar X_n]=\frac1n\sum_i\E[X_i]=\mu.
+   $$
+
+2. **Its variance shrinks like $$1/n$$.** For independent draws, variances add:
+
+   $$
+   \Var(\bar X_n)=\frac1{n^2}\sum_i\Var(X_i)=\frac{\sigma^2}{n}.
+   $$
+
+3. **Chebyshev's inequality.** For any random variable $$Y$$ with mean $$m$$,
+
+   $$
+   \Pr\big(\vert Y-m\vert\ge\varepsilon\big)\le\frac{\Var(Y)}{\varepsilon^2}.
+   $$
+
+   The event $$\vert Y-m\vert\ge\varepsilon$$ means $$(Y-m)^2/\varepsilon^2\ge1$$, so its probability is at most $$\E[(Y-m)^2]/\varepsilon^2$$.
 4. **Combine.** With $$Y=\bar X_n$$,
 
-$$
-\Pr\big(\vert\bar X_n-\mu\vert\ge\varepsilon\big)\le\frac{\sigma^2}{n\varepsilon^2}\to0 . \label{eq:chebyshev-lln}
-$$
+   $$
+   \Pr\big(\vert\bar X_n-\mu\vert\ge\varepsilon\big)\le\frac{\sigma^2}{n\varepsilon^2}\to0 . \label{eq:chebyshev-lln}
+   $$
 
 </div>
 

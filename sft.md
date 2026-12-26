@@ -37,7 +37,13 @@ $$
 
 This is the same principle as fitting a logistic regression: choose the parameters that make the observed outcomes most probable.
 
-**2. Split the response into tokens.** By [the sequence probability](next-token#eq:seq-prob), $$\log\pit(\bm a\given s_0)=\sum_t\log\pit(a_t\given s_t)$$. Substituting into step 1 gives [](#eq:sft). Each term $$-\log\pit(a_t\given s_t)$$ is the cross-entropy between the model’s softmax and the one-hot vector of the correct token ([Entropy, cross-entropy, and KL](entropy-kl#definitions)), which is why SFT is often described as “next-token cross-entropy on the response.”
+**2. Split the response into tokens.** By [the sequence probability](next-token#eq:seq-prob),
+
+$$
+\log\pit(\bm a\given s_0)=\sum_t\log\pit(a_t\given s_t).
+$$
+
+Substituting into step 1 gives [](#eq:sft). Each term $$-\log\pit(a_t\given s_t)$$ is the cross-entropy between the model’s softmax and the one-hot vector of the correct token ([Entropy, cross-entropy, and KL](entropy-kl#definitions)), which is why SFT is often described as “next-token cross-entropy on the response.”
 
 **3. Masking falls out of the conditioning.** We model $$\pit(\bm a\given s_0)$$, not $$\pit(s_0)$$, so the sum runs over response tokens only. In code the model reads prompt and response in [one forward pass](next-token#estimate-response-log-probability-from-one-forward-pass), and the loss at prompt positions is ignored.
 
@@ -78,7 +84,7 @@ where $$e_{a_t}$$ is the one-hot vector of the correct token: $$1$$ at $$a_t$$ a
 
 In the example above, suppose the model gives $$\{\texttt{3},\texttt{4},\texttt{5}\}$$ probabilities $$(0.05,0.9,0.05)$$. The gradient on their logits is $$(0.05,0.9,0.05)-(0,1,0)=(0.05,-0.1,0.05)$$. Gradient descent moves against it: it pushes the logit of the correct token up, and each of the others down in proportion to its probability. As the prediction approaches the target, the push fades to zero.
 
-With the opposite sign, $$e_{a_t}-\pit(\cdot\given s_t)$$ is the gradient of the log-probability itself. It comes back as the score when the model trains on its own samples.
+With the opposite sign, $$e_{a_t}-\pit(\cdot\given s_t)$$ is the gradient of the log-probability itself. It comes back as [the score](policy-gradient#the-score-of-a-softmax-policy) when the model trains on its own samples.
 
 {% include practice.html notebook="sft" exercise="5" functions="ce_grad_logits" %}
 

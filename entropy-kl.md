@@ -22,18 +22,24 @@ For two distributions $$p$$ and $$q$$ over the same set (here, the vocabulary), 
 
 **Step by step: why KL is nonnegative**
 
-1. **A fact about the logarithm.** For every $$x>0$$, $$\log x\le x-1$$, with equality only at $$x=1$$: the line $$x-1$$ touches the curve $$\log x$$ there and lies above it everywhere else.
+1. **A fact about the logarithm.** For every $$x>0$$,
+
+   $$
+   \log x\le x-1,
+   $$
+
+   with equality only at $$x=1$$: the line $$x-1$$ touches the curve $$\log x$$ there and lies above it everywhere else.
 2. **Apply it to $$x=q(a)/p(a)$$**, for each token with $$p(a)>0$$ (we assume $$q(a)>0$$ there; otherwise the KL is infinite).
 3. **Average over $$p$$.** The sums below run over those tokens:
 
-$$
-\begin{aligned}
--\KL(p\,\|\,q)&=\sum_ap(a)\log\frac{q(a)}{p(a)}\\
-&\le\sum_ap(a)\left(\frac{q(a)}{p(a)}-1\right)\\
-&=\sum_aq(a)-\sum_ap(a)\\
-&\le 1-1=0.
-\end{aligned}
-$$
+   $$
+   \begin{aligned}
+   -\KL(p\,\|\,q)&=\sum_ap(a)\log\frac{q(a)}{p(a)}\\
+   &\le\sum_ap(a)\left(\frac{q(a)}{p(a)}-1\right)\\
+   &=\sum_aq(a)-\sum_ap(a)\\
+   &\le 1-1=0.
+   \end{aligned}
+   $$
 
 So $$\KL(p\,\|\,q)\ge0$$, and it is $$0$$ only when $$q(a)=p(a)$$ for every token.
 

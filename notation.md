@@ -66,13 +66,13 @@ The symbols used on this site, with where each is defined. The same letters mean
 
 | Symbol | Meaning | Defined in |
 |:--|:--|:--|
-| $$\mu_a$$, $$\mu(s,a)$$ | the mean reward of action (answer) $$a$$, in state $$s$$ |  |
+| $$\mu_a$$, $$\mu(s,a)$$ | the mean reward of action (answer) $$a$$, in state $$s$$ | [Noisy rewards](policy-gradient#when-the-reward-is-noisy) |
 | $$\mathrm{Reg}$$, $$\Delta_a$$ | regret: reward lost relative to always choosing the best action; $$\Delta_a$$ is the gap of action $$a$$ |  |
-| $$\grad\log\pit(a)$$ | the *score*: the gradient of a log-probability |  |
-| $$b$$, $$b(s)$$ | a baseline subtracted from the reward; $$b(s_t)$$ may depend on the state |  |
-| $$\eta$$ | a step size (learning rate) |  |
+| $$\grad\log\pit(a)$$ | the *score*: the gradient of a log-probability | [The policy gradient](policy-gradient#lem:score) |
+| $$b$$, $$b(s)$$ | a baseline subtracted from the reward; $$b(s_t)$$ may depend on the state | [Baselines](baselines) |
+| $$\eta$$ | a step size (learning rate) | [Baselines](baselines#eq:gradient-bandit) |
 | $$\pi_b$$ | the *behavior policy* that produced the samples: a logging system, or a sampler that differs from the trainer |  |
-| $$d(s)$$ | the distribution states (prompts) are drawn from |  |
+| $$d(s)$$ | the distribution states (prompts) are drawn from | [Many prompts](many-prompts#the-contextual-bandit) |
 
 ## Staying close to the starting model
 
