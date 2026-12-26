@@ -72,6 +72,8 @@ Dropping has a side effect: if the limit is tight, long correct solutions are lo
 
 -   **How many rounds.** Gains usually shrink after a few rounds, because the prompts still unsolved are those the model almost never solves.
 
+{% include practice.html notebook="rejection_sampling" exercise="2" functions="pass_at_k" %}
+
 <div class="keyidea" markdown="1">
 
 **Key idea**
@@ -82,7 +84,7 @@ Rejection sampling is SFT on the model's own responses that pass a checker. The 
 
 **The vanilla method.** Sample $$N$$ responses per prompt at temperature $$1$$, keep those that pass, fine-tune on them with the SFT loss, repeat.
 
-**Its limits.** It throws away every failed sample, learns nothing from a prompt where all samples fail, and is only as good as its checker. The next chapter introduces a tool from reinforcement learning, the policy gradient, which shows exactly what rejection sampling optimizes and how to learn from the failures too.
+**Its limits.** It throws away every failed sample, learns nothing from a prompt where all samples fail, and is only as good as its checker. The next chapter introduces a tool from reinforcement learning, [the policy gradient](policy-gradient-intro), which shows exactly what rejection sampling optimizes and how to learn from the failures too.
 
 ## References
 

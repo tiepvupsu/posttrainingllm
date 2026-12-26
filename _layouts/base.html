@@ -10,6 +10,9 @@
   {%- for p in site.pages -%}{%- if p.slug and p.slug == page.slug -%}
   <link rel="alternate" hreflang="{{ p.lang }}" href="{{ p.url | absolute_url }}">
   {%- endif -%}{%- endfor %}
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/logo/favicon-32.png' | relative_url }}">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="{{ '/assets/logo/logo.svg' | relative_url }}">
+  <link rel="apple-touch-icon" href="{{ '/assets/logo/apple-touch-icon.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/book.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {%- comment -%} Restore the hidden/shown sidebar before first paint, so it never flickers. {%- endcomment %}
   <script>try{if(localStorage.getItem('ptl-sidebar')==='hidden')document.documentElement.classList.add('sidebar-hidden')}catch(e){}</script>
@@ -24,6 +27,7 @@
   {%- endcomment %}
   <aside class="sidebar" id="sidebar">
     <a class="brand" href="{{ prefix | append: '/' | relative_url }}">
+      <img class="brand-logo" src="{{ '/assets/logo/logo.svg' | relative_url }}" alt="" width="48" height="48">
       <span class="brand-title">{{ site.title }}</span>
       {%- if site.subtitle and site.subtitle != "" %}
       <span class="brand-sub">{{ site.subtitle }}</span>

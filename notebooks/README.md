@@ -11,6 +11,7 @@ They use **Qwen2.5-0.5B** (the base model) and the **GSM8K** grade-school math p
 |:--|:--|:--|:--|
 | [`sft`](sft.ipynb) ([solution](solutions/sft.ipynb)) | [The next-token model](https://machinelearningcoban.com/posttrainingllm/next-token), [Supervised fine-tuning](https://machinelearningcoban.com/posttrainingllm/sft) | the SFT loss and KL on the running example, the prompt mask, token log-probabilities, the masked loss, its gradient; then fine-tune on 400 solutions | 5 min |
 | [`rejection_sampling`](rejection_sampling.ipynb) ([solution](solutions/rejection_sampling.ipynb)) | [Sampling](https://machinelearningcoban.com/posttrainingllm/sampling), [Rejection sampling](https://machinelearningcoban.com/posttrainingllm/rejection-sampling) | temperature, pass@k, the keep step; then one round of expert iteration | 13 min |
+| [`policy_gradient`](policy_gradient.ipynb) ([solution](solutions/policy_gradient.ipynb)) | [The Policy Gradient](https://machinelearningcoban.com/posttrainingllm/policy-gradient-intro), all pages | the softmax score, the exact gradient, REINFORCE, rejection sampling as REINFORCE on the real model, baselines, exploration, one baseline per prompt; optional: importance weights | under 1 min |
 
 \* On an Apple M1 Max with 32 GB, plugged in; peak memory was 7.5 to 10 GB. An NVIDIA GPU is used if there is one, but
 the notebooks have not been timed on one. On a CPU only the small exercises are practical, not the training parts.

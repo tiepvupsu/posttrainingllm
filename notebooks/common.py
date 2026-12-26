@@ -25,7 +25,7 @@ DATA_DIR = os.path.join(HERE, "data")         # generated samples (git-ignored)
 # Data split used by all the notebooks (GSM8K train has 7,473 problems).
 #   SFT_IDX : human-written solutions used for SFT (notebook sft)
 #   RS_IDX  : problems the SFT model practices on (notebook rejection_sampling)
-#   RL_IDX  : prompts for RL (notebooks kl_penalty and grpo)
+#   RL_IDX  : prompts for RL (notebooks of later chapters)
 _perm = random.Random(0).sample(range(7473), 7473)
 SFT_IDX = _perm[:400]
 RS_IDX = _perm[400:900]

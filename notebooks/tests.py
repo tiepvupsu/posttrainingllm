@@ -256,6 +256,23 @@ def test_reinforce_losses(reinforce_loss, filtered_sft_loss):
     return _run("reinforce_loss / filtered_sft_loss", body)
 
 
+def test_exploration_by_sampling(miss_probability, entropy):
+    def body(r):
+        r.close(miss_probability(0.01, 8), 0.99 ** 8, "p = 0.01, N = 8 (0.92 on the page)")
+        r.close(miss_probability(0.5, 1), 0.5, "one sample: 1 - p")
+        r.close(entropy(PI_SFT), 1.0297, "entropy of the SFT policy (1.03 nats)", tol=1e-3)
+        r.close(entropy(np.full(4, 0.25)), np.log(4), "uniform over 4 answers: ln 4")
+    return _run("miss_probability / entropy", body)
+
+
+def test_prompt_weights(prompt_weights):
+    def body(r):
+        R = np.array([[1.0, 1.0, 1.0, 0.0], [1.0, 0.0, 0.0, 0.0]])
+        r.close(prompt_weights(R), [[0.25, 0.25, 0.25, -0.75], [0.75, -0.25, -0.25, -0.25]], "pass rates 3/4 and 1/4")
+        r.close(prompt_weights(np.ones((2, 3))), np.zeros((2, 3)), "every sample passes: all weights are zero")
+    return _run("prompt_weights", body)
+
+
 def test_exploration(epsilon_greedy, ucb_scores):
     def body(r):
         mu_hat = np.array([[0.1, 0.9, 0.3], [0.8, 0.2, 0.1]])

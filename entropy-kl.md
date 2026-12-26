@@ -6,7 +6,7 @@ slug: "entropy-kl"
 permalink: "/entropy-kl"
 ---
 
-Training pulls a model’s next-token distribution toward the data, and RL later keeps the model from drifting too far from where it started. Both need a way to say how spread out a distribution is and how far apart two distributions are. This page defines the three quantities that do it.
+Training pulls a model’s next-token distribution toward the data, and reinforcement learning (RL), discussed in later chapters, often keeps the model from drifting too far from where it started. Both need a way to say how spread out a distribution is and how far apart two distributions are. This page defines the three quantities that do it.
 
 ## Definitions
 
@@ -22,18 +22,24 @@ For two distributions $$p$$ and $$q$$ over the same set (here, the vocabulary), 
 
 **Step by step: why KL is nonnegative**
 
-1. **A fact about the logarithm.** For every $$x>0$$, $$\log x\le x-1$$, with equality only at $$x=1$$: the line $$x-1$$ touches the curve $$\log x$$ there and lies above it everywhere else.
+1. **A fact about the logarithm.** For every $$x>0$$,
+
+   $$
+   \log x\le x-1,
+   $$
+
+   with equality only at $$x=1$$: the line $$x-1$$ touches the curve $$\log x$$ there and lies above it everywhere else.
 2. **Apply it to $$x=q(a)/p(a)$$**, for each token with $$p(a)>0$$ (we assume $$q(a)>0$$ there; otherwise the KL is infinite).
 3. **Average over $$p$$.** The sums below run over those tokens:
 
-$$
-\begin{aligned}
--\KL(p\,\|\,q)&=\sum_ap(a)\log\frac{q(a)}{p(a)}\\
-&\le\sum_ap(a)\left(\frac{q(a)}{p(a)}-1\right)\\
-&=\sum_aq(a)-\sum_ap(a)\\
-&\le 1-1=0.
-\end{aligned}
-$$
+   $$
+   \begin{aligned}
+   -\KL(p\,\|\,q)&=\sum_ap(a)\log\frac{q(a)}{p(a)}\\
+   &\le\sum_ap(a)\left(\frac{q(a)}{p(a)}-1\right)\\
+   &=\sum_aq(a)-\sum_ap(a)\\
+   &\le 1-1=0.
+   \end{aligned}
+   $$
 
 So $$\KL(p\,\|\,q)\ge0$$, and it is $$0$$ only when $$q(a)=p(a)$$ for every token.
 
@@ -49,7 +55,7 @@ $$
 
 Language models are trained by minimizing the average of $$-\log q(a)$$ over the next tokens $$a$$ in the data: the *negative log-likelihood*. For one position, the data distribution is a one-hot vector on the true token, and $$-\log q(a)$$ is exactly the cross-entropy between that vector and the model’s softmax. Averaged over the data, it is $$\mathrm{CE}(p_{\text{data}},\pit)$$. Since $$H(p_{\text{data}})$$ does not depend on $$\theta$$, [](#eq:ce-kl) says that minimizing the negative log-likelihood is the same as minimizing $$\KL(p_{\text{data}}\,\|\,\pit)$$: pulling the model toward the data distribution. Pretraining does this on documents; [supervised fine-tuning](sft) does it on chosen responses, and inherits both its strength and its ceiling from this fact.
 
-The two directions of KL differ. That asymmetry matters throughout this site: supervised training minimizes $$\KL(p_{\text{data}}\,\|\,\pit)$$, while the penalty that keeps an RL-trained model close to its starting point is $$\KL(\pit\,\|\,\pi_{\text{ref}})$$, with the model first. 
+The two directions of KL differ. That asymmetry matters throughout this site: supervised training minimizes $$\KL(p_{\text{data}}\,\|\,\pit)$$, while the penalty that keeps an RL-trained model close to its starting point, discussed in a later chapter, is $$\KL(\pit\,\|\,\pi_{\text{ref}})$$, with the model first. 
 
 ## KL between two models, token by token
 

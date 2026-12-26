@@ -30,9 +30,23 @@ $$
 
 **Step by step: the error is squared bias plus variance**
 
-1. **Split the error.** Write $$m=\E[\hat\mu]$$. Then $$\hat\mu-\mu=(\hat\mu-m)+(m-\mu)$$: the swing around the estimator's own average, plus the bias.
-2. **Square.** $$(\hat\mu-\mu)^2=(\hat\mu-m)^2+2(\hat\mu-m)(m-\mu)+(m-\mu)^2$$.
-3. **Take the expectation.** The first term averages to $$\Var(\hat\mu)$$. In the middle term $$m-\mu$$ is a fixed number and $$\E[\hat\mu-m]=0$$, so it averages to $$0$$. The last term is a fixed number, the squared bias.
+1. **Split the error.** Write $$m=\E[\hat\mu]$$. The error is the swing around the estimator's own average, plus the bias:
+
+   $$
+   \hat\mu-\mu=(\hat\mu-m)+(m-\mu).
+   $$
+
+2. **Square.**
+
+   $$
+   (\hat\mu-\mu)^2=(\hat\mu-m)^2+2(\hat\mu-m)(m-\mu)+(m-\mu)^2.
+   $$
+
+3. **Take the expectation.** The first term averages to $$\Var(\hat\mu)$$. In the middle term $$m-\mu$$ is a fixed number and $$\E[\hat\mu-m]=0$$, so it averages to $$0$$. The last term is a fixed number, the squared bias:
+
+   $$
+   \E\big[(\hat\mu-\mu)^2\big]=\Var(\hat\mu)+(m-\mu)^2.
+   $$
 
 </div>
 
@@ -90,4 +104,4 @@ p=0.2: plain 0.040, add-one 0.028
 p=0.05: plain 0.012, add-one 0.028
 ```
 
-Although this example is small, the same trade-off comes back throughout reinforcement learning. Some techniques lower the variance of a training signal without adding any bias; others, by contrast, accept a small, controlled bias in exchange for a large cut in variance. Both kinds exist for the same reason: every sample costs a full generation, so an estimator that needs fewer samples trains faster.
+Although this example is small, the same trade-off comes back throughout reinforcement learning, as later chapters show. Some techniques lower the variance of a training signal without adding any bias; others, by contrast, accept a small, controlled bias in exchange for a large cut in variance. Both kinds exist for the same reason: every sample costs a full generation, so an estimator that needs fewer samples trains faster.

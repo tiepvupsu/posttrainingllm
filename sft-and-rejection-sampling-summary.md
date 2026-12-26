@@ -14,4 +14,4 @@ permalink: "/sft-and-rejection-sampling-summary"
 
 -   Rejection sampling is only as good as its checker. It also learns nothing from the responses it throws away, so a prompt where every sample fails teaches it nothing.
 
-Both methods minimize the same SFT loss; only the source of the responses differs. 
+Both methods minimize the same SFT loss; only the source of the responses differs. [The next chapter](policy-gradient-intro) keeps the failed samples too, and learns from them.
