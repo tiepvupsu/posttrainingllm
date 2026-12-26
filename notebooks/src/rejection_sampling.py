@@ -8,7 +8,7 @@ SFT copies its demonstrations. Rejection sampling needs no demonstrations, only 
 | # | You implement | Page |
 |:--|:--|:--|
 | 1 | `apply_temperature`: the sampling distribution at temperature $\kappa$ (and greedy as $\kappa\to0$) | [Decoding settings](https://machinelearningcoban.com/posttrainingllm/sampling#decoding-settings-change-the-distribution) |
-| 2 | `pass_at_k`: the chance that at least one of $k$ samples passes, estimated from $n$ samples | [In practice](https://machinelearningcoban.com/posttrainingllm/rejection-sampling#in-practice), pass@N |
+| 2 | `pass_at_k`: the chance that at least one of $k$ samples passes, estimated from $n$ samples | [In practice](https://machinelearningcoban.com/posttrainingllm/rejection-sampling#in-practice) |
 | 3 | `keep_passing`: the *Keep* step: passing, distinct samples, at most a few per prompt | [The loop](https://machinelearningcoban.com/posttrainingllm/rejection-sampling#the-loop) |
 
 The *Sample*, *Check* and *Fine-tune* steps are written for you (fine-tuning reuses the SFT loss of the `sft` notebook).

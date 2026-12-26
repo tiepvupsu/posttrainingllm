@@ -6,7 +6,7 @@ slug: "notation"
 permalink: "/notation"
 ---
 
-The symbols used on this site, with where each is defined. The same letters mean the same things on every page.
+The symbols used on this site, with where each is defined. The same letters mean the same things on every page. A row with no link belongs to a later chapter, which will define the symbol.
 
 ## Text and the model
 
@@ -60,7 +60,7 @@ The symbols used on this site, with where each is defined. The same letters mean
 | $$\mathcal D$$ | a dataset of (prompt, response) pairs | [Supervised fine-tuning](sft#the-loss) |
 | $$\mathcal L(\theta)$$ | a loss to minimize; $$\mathcal L_{\text{SFT}}$$ is the SFT loss, and a policy gradient is implemented as a surrogate loss | [Supervised fine-tuning](sft#the-loss) |
 | $$R(s_0,\bm a)$$ | the reward of response $$\bm a$$ to prompt $$s_0$$: a score from a checker, a person or a learned model | [Three kinds of signal](sft-and-rejection-sampling#three-kinds-of-signal) |
-| $$J(\pi)$$ | a policy's expected reward, averaged over prompts and its responses; in Part II, its expected return | [Supervised fine-tuning](sft#prop:sft-ceiling) |
+| $$J(\pi)$$ | a policy's expected reward, averaged over prompts and its responses; later, in Part II, its expected return | [Supervised fine-tuning](sft#prop:sft-ceiling) |
 
 ## Rewards and policy gradients
 
@@ -72,7 +72,7 @@ The symbols used on this site, with where each is defined. The same letters mean
 | $$b$$, $$b(s)$$ | a baseline subtracted from the reward; $$b(s_t)$$ may depend on the state | [Baselines](baselines) |
 | $$\eta$$ | a step size (learning rate) | [Baselines](baselines#eq:gradient-bandit) |
 | $$\pi_b$$ | the *behavior policy* that produced the samples: a logging system, or a sampler that differs from the trainer |  |
-| $$d(s)$$ | the distribution states (prompts) are drawn from | [Many prompts](many-prompts#the-contextual-bandit) |
+| $$d(s)$$ | the distribution states (prompts) are drawn from | [Policy Gradient over Many Prompts](many-prompts#the-contextual-bandit) |
 
 ## Staying close to the starting model
 

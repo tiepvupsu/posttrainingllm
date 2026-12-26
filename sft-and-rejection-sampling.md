@@ -30,4 +30,4 @@ Our [running example](next-token#running-example) is the discount prompt: “A s
 
 </div>
 
-This chapter uses two of the three. Rejection sampling uses a reward to choose which of the model’s own responses to train on. [Supervised fine-tuning](sft), the next page, needs only demonstrations, so we start there.
+This chapter uses two of the three; methods that learn from comparisons are discussed in a later chapter. Rejection sampling uses a reward to choose which of the model’s own responses to train on. [Supervised fine-tuning](sft), the next page, needs only demonstrations, so we start there.

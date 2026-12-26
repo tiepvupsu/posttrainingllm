@@ -95,12 +95,12 @@
    },
    {
     "number": "2.3",
-    "title": "Exploration: learning only from what you sample",
+    "title": "Exploration in Policy Gradient",
     "slug": "exploration"
    },
    {
     "number": "2.4",
-    "title": "Many prompts: contextual bandits",
+    "title": "Policy Gradient over Many Prompts",
     "slug": "many-prompts"
    },
    {

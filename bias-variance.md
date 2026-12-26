@@ -104,4 +104,4 @@ p=0.2: plain 0.040, add-one 0.028
 p=0.05: plain 0.012, add-one 0.028
 ```
 
-Although this example is small, the same trade-off comes back throughout reinforcement learning. Some techniques lower the variance of a training signal without adding any bias; others, by contrast, accept a small, controlled bias in exchange for a large cut in variance. Both kinds exist for the same reason: every sample costs a full generation, so an estimator that needs fewer samples trains faster.
+Although this example is small, the same trade-off comes back throughout reinforcement learning, as later chapters show. Some techniques lower the variance of a training signal without adding any bias; others, by contrast, accept a small, controlled bias in exchange for a large cut in variance. Both kinds exist for the same reason: every sample costs a full generation, so an estimator that needs fewer samples trains faster.

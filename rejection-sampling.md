@@ -72,6 +72,8 @@ Dropping has a side effect: if the limit is tight, long correct solutions are lo
 
 -   **How many rounds.** Gains usually shrink after a few rounds, because the prompts still unsolved are those the model almost never solves.
 
+{% include practice.html notebook="rejection_sampling" exercise="2" functions="pass_at_k" %}
+
 <div class="keyidea" markdown="1">
 
 **Key idea**

@@ -12,7 +12,7 @@ Everything a model reads and writes is a sequence of tokens, and every conversat
 
 A *tokenizer* splits text into *tokens*, pieces from a fixed vocabulary $$\mathcal V$$ of typically $$30{,}000$$ to $$250{,}000$$ entries. Common words are single tokens; rare words split into several pieces; numbers are often split into digits or small groups. Most tokenizers are built by byte-pair encoding: start from bytes and repeatedly merge the most frequent adjacent pair into a new token, until the vocabulary has the desired size. Each token has an integer ID, and the model only ever sees IDs.
 
-Two consequences matter later. Lengths are counted in tokens, not words: a cap of $$4{,}096$$ tokens is about $$3{,}000$$ English words. And the same text can be split in more than one way, so the token sequence a model produced must be kept as it is; re-tokenizing its text, or using the tokenizer of a different model, can give a different sequence.
+Two consequences matter in later chapters. Lengths are counted in tokens, not words: a cap of $$4{,}096$$ tokens is about $$3{,}000$$ English words. And the same text can be split in more than one way, so the token sequence a model produced must be kept as it is; re-tokenizing its text, or using the tokenizer of a different model, can give a different sequence.
 
 ## Special tokens and the chat template {#sec:chat-template}
 

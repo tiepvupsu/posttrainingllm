@@ -1,58 +1,88 @@
 ---
 layout: "section"
 lang: "en"
-title: "Many prompts: contextual bandits"
+title: "Policy Gradient over Many Prompts"
 slug: "many-prompts"
 permalink: "/many-prompts"
 ---
 
-So far the setting had [one prompt](policy-gradient#the-goal). A training set has many, and both the best answer and the right [baseline](baselines) depend on the prompt. This page adds the prompt to the setting.
+So far the setting had [one prompt](policy-gradient#the-goal). A training set has many, and both the best answer and the right [baseline](baselines) depend on the prompt. This page extends REINFORCE with a baseline to a whole training set.
 
-## The contextual bandit
+## Easy and hard prompts
 
-In most real problems we observe something before acting: the query, the user, the prompt. A *contextual bandit* adds this. In each round:
+Take two prompts and a pass/fail checker. On the easy prompt the model passes $$90\%$$ of the time, on the hard one $$10\%$$. A pass on the easy prompt is expected. A pass on the hard prompt is a discovery, and the model should learn more from it.
 
-1.  a state $$s$$ (also called a *context*) is drawn from a distribution $$d(s)$$;
-2.  the learner chooses $$a\sim\pi(\cdot\given s)$$;
-3.  it observes a reward $$r$$ with mean $$\mu(s,a)$$.
+A single baseline cannot tell the two apart. If both prompts are equally common, the average reward is $$0.5$$, and either pass gets the same weight, $$1-0.5=0.5$$. The fix is to compare each reward with what the model usually earns *on that prompt*. To check that this is allowed, we write down the objective for many prompts and derive its gradient.
 
-The next state is drawn afresh from $$d$$: the action has no effect on it. That last property is what separates a contextual bandit from the full RL problem of Part II, where actions change the next state.
+## The expected reward over prompts {#the-contextual-bandit}
 
-For a language model, the state is the prompt $$s_0$$, the action is the whole response $$\bm a$$, and the reward is $$R(s_0,\bm a)$$. It is a contextual bandit with an enormous action set. Per-answer statistics are useless there ([exploration](exploration#why-the-policy-gradient-carries-over)), but the policy gradient keeps none: it learns through weights shared across all prompts and responses.
-
-The objective and its gradient follow from the [log-derivative trick](policy-gradient#lem:score) applied to the pair $$(s,a)$$, in which only $$\pit(a\given s)$$ depends on $$\theta$$:
+Draw a prompt $$s_0$$ from a distribution $$d(s_0)$$, such as a uniform choice from the training set, and let the model write a response $$\bm a\sim\pit(\cdot\given s_0)$$ with reward $$R$$. Let $$J_{s_0}(\theta)$$ be the expected reward on prompt $$s_0$$, the objective of the previous pages. The new objective is its average over prompts:
 
 $$
-J(\theta)=\E_{s\sim d}\,\E_{a\sim\pit(\cdot\given s)}[r],\qquad
-\grad J=\E_{s\sim d}\,\E_{a\sim\pit(\cdot\given s)}\big[(r-b(s))\,\grad\log\pit(a\given s)\big]. \label{eq:contextual-pg}
+J(\theta)=\E_{s_0\sim d}\big[J_{s_0}(\theta)\big],\qquad
+J_{s_0}(\theta)=\E_{\bm a\sim\pit(\cdot\given s_0)}[R].
 $$
 
-The [zero-mean property of the score](baselines#lem:zero-mean) holds for each $$s$$ separately, so the baseline may now depend on the state, but not on the action.
+On the two prompts above, $$J=0.5(0.9)+0.5(0.1)=0.5$$.
+
+In reinforcement learning, this setting is called a *contextual bandit*: a [bandit](policy-gradient#when-the-reward-is-noisy) where we see a context, here the prompt, before acting.
+
+## The gradient over prompts
+
+The weights $$\theta$$ change the responses, not which prompts are drawn. So the gradient of the average is the average of the gradients:
+
+$$
+\grad J(\theta)=\E_{s_0\sim d}\big[\grad J_{s_0}(\theta)\big].
+$$
+
+Each $$\grad J_{s_0}$$ is the one-prompt gradient we already have. The [zero-mean property of the score](baselines#lem:zero-mean) holds on each prompt separately, so each prompt may subtract its own baseline $$b(s_0)$$:
+
+$$
+\grad J(\theta)=\E_{s_0\sim d}\,\E_{\bm a\sim\pit(\cdot\given s_0)}\big[(R-b(s_0))\,\grad\log\pit(\bm a\given s_0)\big]. \label{eq:contextual-pg}
+$$
+
+The baseline may depend on the prompt, but not on the response. One set of weights serves every prompt, so what the model learns on one prompt also shifts its answers to similar prompts.
 
 ## One baseline per prompt
 
-A per-state baseline matters when states differ in their typical reward. A global mean leaves the differences between states inside the weight $$r-b$$, where they are pure noise.
+A natural choice for $$b(s_0)$$ is the mean reward on that prompt, here its pass rate.
 
 <div class="example" markdown="1">
 
 **Example: one baseline per prompt**
 
-Two prompts with a pass/fail checker. On the easy prompt the model passes $$90\%$$ of the time, on the hard one $$10\%$$.
+The two prompts again, with pass rates $$0.9$$ and $$0.1$$. The table shows the weight $$R-b$$ of each outcome:
 
-| | global $$b=0.5$$ | per-prompt $$b$$ |
+| | global $$b=0.5$$ | per-prompt $$b(s_0)$$ |
 |:--|:--:|:--:|
 | pass on easy prompt | $$+0.5$$ | $$1-0.9=+0.1$$ |
 | fail on easy prompt | $$-0.5$$ | $$-0.9$$ |
 | pass on hard prompt | $$+0.5$$ | $$1-0.1=+0.9$$ |
 | fail on hard prompt | $$-0.5$$ | $$-0.1$$ |
 
-The expected update is the same either way. The per-prompt version puts its weight on the surprising outcomes: a pass on the hard prompt is a real discovery, a pass on the easy one is expected. Estimating each prompt's pass rate from several samples of that same prompt is exactly what group-based methods such as GRPO do.
+The expected update is the same either way. The per-prompt version puts its weight on the surprising outcomes: the pass on the hard prompt and the fail on the easy one.
 
 </div>
 
+{% include practice.html notebook="policy_gradient" exercise="8" functions="prompt_weights" %}
+
+## REINFORCE over many prompts
+
+We do not know a prompt's mean reward, so we estimate it from several samples of that same prompt:
+
+1.  Draw a batch of $$B$$ prompts.
+2.  For each prompt $$s_0$$, sample $$N$$ responses at temperature $$1$$ and score them. Set $$b(s_0)$$ to their mean reward.
+3.  Update the weights with the average over all $$BN$$ responses:
+
+    $$
+    \theta\gets\theta+\eta\,\frac1{BN}\sum_{s_0}\sum_{\bm a}\big(R(s_0,\bm a)-b(s_0)\big)\,\grad\log\pit(\bm a\given s_0).
+    $$
+
+Here $$b(s_0)$$ includes the reward of the very sample it is subtracted from, although a baseline should not depend on that sample. The harm is small: on average it only shrinks the step by a factor $$1-1/N$$ and leaves its direction unchanged.
+
 ## Averaging over prompts
 
-The samples from all prompts are combined into one update, and how they are averaged decides which total objective the update climbs. Take [rejection sampling](rejection-sampling), which on each prompt [follows the gradient of the pass rate](policy-gradient#rejection-sampling-as-reinforce) $$p(s_0)$$:
+The update above draws the same number of samples for every prompt and averages over all of them, so it climbs $$J$$, the average expected reward. Other ways to average climb other objectives. Take [rejection sampling](rejection-sampling), which on each prompt [follows the gradient of the pass rate](policy-gradient#rejection-sampling-as-reinforce) $$p(s_0)$$. The kept samples can be combined in two ways:
 
 -   **Pool all kept samples** into one SFT set. Each kept sample counts once, so a prompt contributes in proportion to how many of its samples passed. This climbs the total pass rate $$\sum_{s_0}p(s_0)$$.
 -   **Average within each prompt**, so each prompt counts once. Dividing a prompt's sum by its number of kept samples, about $$Np(s_0)$$, turns $$\grad p$$ into $$\grad p/p=\grad\log p$$. This climbs $$\sum_{s_0}\log p(s_0)$$, which values a *relative* improvement equally on every prompt.
@@ -73,11 +103,7 @@ Raising the hard prompt from $$0.25$$ to $$0.26$$ is worth $$0.01$$ under the po
 
 </div>
 
-
-
-**The vanilla method.** For each prompt, sample several responses, use their mean reward as that prompt's baseline, and step along $$\sum(R-b(s_0))\,\grad\log\pit(\bm a\given s_0)$$.
-
-**Its limits.** Nothing stops this from moving the model as far as the reward pulls it, including toward responses that exploit flaws in the checker. The next chapter adds a safeguard: a penalty for drifting from the starting model. Further reading: [Li and others (2010)](#ref-li2010) on contextual bandits with features; [Sutton and Barto (2018)](#ref-sutton2018), chapter 2.
+**The limits of REINFORCE over many prompts.** Nothing stops it from moving the model as far as the reward pulls it, including toward responses that exploit flaws in the checker. The next chapter discusses a safeguard: a penalty for drifting from the starting model. Further reading: [Li and others (2010)](#ref-li2010) on contextual bandits with features; [Sutton and Barto (2018)](#ref-sutton2018), chapter 2.
 
 ## References
 

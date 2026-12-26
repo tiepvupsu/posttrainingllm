@@ -95,7 +95,7 @@ With $$b=0.5$$, the first component is $$0.25$$ whatever is sampled: the estimat
 
 </div>
 
-{% include practice.html notebook="policy_gradient" exercise="4" functions="gradient_estimates, total_variance" %}
+{% include practice.html notebook="policy_gradient" exercise="5" functions="gradient_estimates, total_variance" %}
 
 <details markdown="1">
 <summary>Show code</summary>
@@ -171,7 +171,7 @@ $$
 
 the value in the table. It is below $$J=0.5$$ because the rarely sampled wrong answers have longer scores and so count more. When $$\|\psi(a)\|^2$$ is about the same for every answer, the weights cancel and $$b^\star\approx\E[R]=J$$, the mean reward, which is why "subtract the mean reward" is the default. It is also cheaper: $$b^\star$$ needs the squared length of each sample's own gradient, which a batched backward pass does not provide, while the mean needs only the rewards.
 
-{% include practice.html notebook="policy_gradient" exercise="5" functions="optimal_baseline" %}
+{% include practice.html notebook="policy_gradient" exercise="6" functions="optimal_baseline" %}
 
 ## REINFORCE with a baseline
 
@@ -191,7 +191,7 @@ On a [bandit](policy-gradient#when-the-reward-is-noisy) this is called the *grad
 
 Over a whole run the difference is larger than the variance suggests. On the [noisy example](policy-gradient#when-the-reward-is-noisy) with every reward shifted by $$+10$$, $$55\%$$ of REINFORCE runs without a baseline end on a wrong answer after $$1{,}000$$ steps; with the running-mean baseline, none do. Every sample earns about $$10$$, so each update pushes up whichever answer was sampled: a few lucky samples make a wrong answer likely, it is then sampled more and pushed further, and once $$\pit(A)$$ is near $$0$$, A's part of the true gradient, $$\pit(A)(\mu_A-J)$$ ([the exact gradient](policy-gradient#eq:softmax-exact)), is too small to recover. This is *lock-in*.
 
-**The limits of a constant baseline.** The running mean lags behind: it averages rewards from older, worse policies. And a single constant cannot fit prompts of different difficulty ([Many prompts](many-prompts) gives each prompt its own). And the policy gradient still explores only by sampling: an answer the model never draws is never pushed up. The [next page](exploration) asks how much that costs.
+**The limits of a constant baseline.** The running mean lags behind: it averages rewards from older, worse policies. And a single constant cannot fit prompts of different difficulty ([Policy Gradient over Many Prompts](many-prompts) gives each prompt its own). And the policy gradient still explores only by sampling: an answer the model never draws is never pushed up. The [next page](exploration) asks how much that costs.
 
 ## References
 

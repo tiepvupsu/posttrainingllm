@@ -69,7 +69,7 @@ The rest of this site uses the discount prompt as its *running example*. To keep
 
 -   **C**: “$16, since $$20\times0.8=16$$.” Wrong.
 
-A policy is then just three probabilities that sum to $$1$$, written as a vector $$\big(\pit(A),\pit(B),\pit(C)\big)$$. Our model gives $$(0.5,0.3,0.2)$$: asked this question many times, it answers A half the time, B $$30\%$$ of the time and C $$20\%$$ of the time, so its accuracy is $$0.5$$. Each answer’s probability is the total of [the sequence probability](#eq:seq-prob) over all the ways of writing it, so this is still the real model’s distribution, only with billions of sequences grouped into three buckets. Every formula on this site (cross-entropy, KL, the policy gradient, DPO) applies to it as it does to the full model, and each computation fits on one line.
+A policy is then just three probabilities that sum to $$1$$, written as a vector $$\big(\pit(A),\pit(B),\pit(C)\big)$$. Our model gives $$(0.5,0.3,0.2)$$: asked this question many times, it answers A half the time, B $$30\%$$ of the time and C $$20\%$$ of the time, so its accuracy is $$0.5$$. Each answer’s probability is the total of [the sequence probability](#eq:seq-prob) over all the ways of writing it, so this is still the real model’s distribution, only with billions of sequences grouped into three buckets. Every formula on this site (cross-entropy and KL in this chapter, the policy gradient and others in later chapters) applies to it as it does to the full model, and each computation fits on one line.
 
 </div>
 
@@ -103,4 +103,4 @@ def compute_response_logp(model, prompt_ids, response_ids):
 
 </details>
 
-The *mask* keeps only the response tokens: the prompt was given, not written by the model, so its tokens are not actions. The same mask appears in every loss on this site, from [supervised fine-tuning](sft) to the RL methods of later chapters. Note the shift by one: the logits at position $$t$$ predict token $$t+1$$, a frequent source of off-by-one bugs.
+The *mask* keeps only the response tokens: the prompt was given, not written by the model, so its tokens are not actions. The same mask appears in every loss on this site, from [supervised fine-tuning](sft) to the RL methods discussed in later chapters. Note the shift by one: the logits at position $$t$$ predict token $$t+1$$, a frequent source of off-by-one bugs.

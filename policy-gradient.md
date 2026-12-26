@@ -26,7 +26,7 @@ $$
 J(\theta)=\E_{\bm a\sim\pit(\cdot\given s_0)}\big[R(s_0,\bm a)\big]=\sum_{\bm a}\pit(\bm a\given s_0)\,R(s_0,\bm a).
 $$
 
-**One action is a whole response.** The model still writes token by token, but here we treat the whole response as a single *action*, with a single reward at the end. The other view, in which each token is an action, comes later in the book.
+**One action is a whole response.** The model still writes token by token, but here we treat the whole response as a single *action*, with a single reward at the end. The other view, in which each token is an action, is discussed later, in Part II.
 
 <div class="example" markdown="1">
 
@@ -222,9 +222,9 @@ $$
 \E_{\bm a\sim\pit(\cdot\given s_0)}\big[\1[R=1]\,\grad\log\pit(\bm a\given s_0)\big]=\grad p(s_0), \label{eq:filtered-sft}
 $$
 
-where the *indicator* $$\1[R=1]$$ is $$1$$ if the sample passes and $$0$$ otherwise. It climbs the right objective, and it shares REINFORCE's limits below.
+where the *indicator* $$\1[R=1]$$ is $$1$$ if the sample passes and $$0$$ otherwise. It climbs the right objective, and it shares REINFORCE's limits below. The match is exact only while the samples come from the current model. In practice, rejection sampling draws one large batch and trains on it for a while, so later updates use samples from an older model; REINFORCE draws new samples for every update.
 
-{% include practice.html notebook="policy_gradient" exercise="6" functions="reinforce_loss, filtered_sft_loss" %}
+{% include practice.html notebook="policy_gradient" exercise="4" functions="reinforce_loss, filtered_sft_loss" %}
 
 ## Noisy rewards {#when-the-reward-is-noisy}
 
@@ -293,7 +293,7 @@ print(np.round(pi, 2))
 
 **The limits of REINFORCE.** A bad sample with reward $$0$$ gives a zero update: wrong answers go down only when a good sample pushes A up, as the example showed. When every reward is positive, it pushes every sampled answer up, good or bad. And a one-sample update scatters widely around the true gradient, even with an exact checker: in the example it is $$(0.5,-0.3,-0.2)$$ or zero, around an average of $$(0.25,-0.15,-0.10)$$. [Baselines](baselines) ease all three limits with one change, subtracting a constant from the reward.
 
-**It is only as good as the reward.** REINFORCE, like rejection sampling and every method that learns from a reward, raises whatever the checker rewards. A noisy checker that sometimes passes a wrong answer is fine on average, as long as the right answer has the highest mean reward ([noisy rewards](#when-the-reward-is-noisy)). A checker that reliably rewards a wrong answer more than the right one is worse: the model learns the wrong answer. This is reward hacking. A penalty for drifting from the starting model can limit it, but only a better reward fixes it. Further reading: [Williams (1992)](#ref-williams1992); [Sutton and Barto (2018), chapter 13](#ref-sutton2018).
+**It is only as good as the reward.** REINFORCE, like rejection sampling and every method that learns from a reward, raises whatever the checker rewards. A noisy checker that sometimes passes a wrong answer is fine on average, as long as the right answer has the highest mean reward ([noisy rewards](#when-the-reward-is-noisy)). A checker that reliably rewards a wrong answer more than the right one is worse: the model learns the wrong answer. This is reward hacking. A penalty for drifting from the starting model, discussed in the next chapter, can limit it, but only a better reward fixes it. Further reading: [Williams (1992)](#ref-williams1992); [Sutton and Barto (2018), chapter 13](#ref-sutton2018).
 
 ## References
 

@@ -14,6 +14,6 @@ permalink: "/policy-gradient-summary"
 
 -   [Rejection sampling is REINFORCE](policy-gradient#rejection-sampling-as-reinforce) with weights in $$\{0,1\}$$ and no baseline: it never pushes wrong answers down and learns nothing from prompts it never solves.
 
--   [The policy gradient explores only through its own sampling](exploration): an answer is pushed up in proportion to how often the model writes it, so a correct answer the model rarely writes is hardly learned. Per-answer methods such as UCB and Thompson sampling explore more deliberately but need repeated answers, which a language model never produces. Watch the entropy: a sharpened policy stops exploring.
+-   [The policy gradient explores only through its own sampling](exploration): an answer is pushed up in proportion to how often the model writes it, so a correct answer the model rarely writes is hardly learned. Classic bandit algorithms try every action again and again, which is impossible with a language model's huge number of possible responses. Watch the entropy: a sharpened policy stops exploring.
 
 -   [With many prompts](many-prompts) the baseline should be per prompt, and how samples are averaged across prompts decides the total objective: pooling climbs the total pass rate, averaging within each prompt climbs the sum of log pass rates.

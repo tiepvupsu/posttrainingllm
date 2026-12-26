@@ -14,6 +14,8 @@ before editing a page. This file covers how the author wants the content written
   repeats an argument already on the page.
 - **Each page stands alone.** Define every concept and symbol before using it, or link to the earlier page that does. A
   link to a later page is fine as a pointer, but the text must make sense without it.
+- **Later chapters:** leave out a mention of something from a later chapter if the reader does not need it. Otherwise say
+  explicitly that it is discussed later ("GRPO, discussed in a later chapter"). Never mention it as if the reader already knew it.
 - **Running example:** the shirt-discount prompt with answers A, B and C ([next-token.md](next-token.md)). Use it before
   inventing another example, and keep its numbers consistent across pages.
 - **Notation:** prompt $s_0$, state $s_t$, action (token) $a_t$, response $\bm a$, policy $\pi_\theta$. Follow
@@ -34,6 +36,7 @@ before editing a page. This file covers how the author wants the content written
   Skip a step the page does not need, but keep the order. Never open with a technique before saying what it is for.
   These are steps in the content, not heading names: title each section by its idea (see Titles below).
 - **Page ending:** the basic method that works, its limits, and a pointer to where they are fixed. Not every variant.
+  If the page already gave the method's steps, do not restate them: end with the limits.
 - **Subsections** are fine-grained, one idea each.
 - **Titles** are short noun phrases that name the main idea ("The expected reward", "Gradient ascent"), not sentences.
   Avoid generic headings repeated across pages, such as "The intuition" or "The goal". Avoid abbreviations such as RL
